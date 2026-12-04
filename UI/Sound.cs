@@ -1,6 +1,6 @@
 using Silk.NET.OpenAL;
 
-namespace ByteGPU.UI;
+namespace ByteMemory.UI;
 
 public enum Sfx { FlipUp, FlipDown, OutputUp, OutputDown, CasePass, CaseFail, Pass, Fail, Place, Connect, Remove, UiMove, UiSelect, UiBack, Coin, Clock, Achievement }
 

@@ -1,4 +1,4 @@
-# ByteGPU
+# ByteMemory
 
 A logic-circuit puzzle game: start with a single NAND gate, build your own chips, then take contracts wiring up smart fridges, drones and finally a GPU.
 
@@ -25,18 +25,18 @@ Test results only appear once you run the tests. The run plays every input combi
 
 ## Install
 
-Download the latest version from [Releases](https://github.com/DevStarByte/ByteGPU/releases/latest):
+Download the latest version from [Releases](https://github.com/DevStarByte/ByteMemory/releases/latest):
 
 | System | File |
 | --- | --- |
-| Windows | `ByteGPU-win-x64-Setup.exe` |
-| macOS (Apple Silicon) | `ByteGPU-osx-arm64-Setup.pkg` |
-| macOS (Intel) | `ByteGPU-osx-x64-Setup.pkg` |
-| Linux | `ByteGPU-linux-x64.AppImage` |
+| Windows | `ByteMemory-win-x64-Setup.exe` |
+| macOS (Apple Silicon) | `ByteMemory-osx-arm64-Setup.pkg` |
+| macOS (Intel) | `ByteMemory-osx-x64-Setup.pkg` |
+| Linux | `ByteMemory-linux-x64.AppImage` |
 
 ### Arch Linux
 
-ByteGPU is in the signed `[devstarbyte]` pacman repo. Add it to `/etc/pacman.conf`:
+ByteMemory is in the signed `[devstarbyte]` pacman repo. Add it to `/etc/pacman.conf`:
 
 ```ini
 [devstarbyte]
@@ -51,10 +51,10 @@ curl -sL https://raw.githubusercontent.com/DevStarByte/arch-repo/master/devstarb
 sudo pacman-key --lsign-key 2F59DCCF36A08B6C4BB5556DF8E225736ED216F0
 ```
 
-then install it (or `bytegpu-beta` for pre-releases):
+then install it (or `bytememory-beta` for pre-releases):
 
 ```sh
-sudo pacman -Sy bytegpu
+sudo pacman -Sy bytememory
 ```
 
 pacman keeps it up to date with `sudo pacman -Syu`.
@@ -73,7 +73,7 @@ You need the [.NET 11 SDK](https://dotnet.microsoft.com/download).
 dotnet run
 ```
 
-Progress is saved to your local app data folder (`~/.local/share/ByteGPU/save.json` on Linux).
+Progress is saved to your local app data folder (`~/.local/share/ByteMemory/save.json` on Linux).
 
 ## Controls
 
@@ -103,6 +103,6 @@ Progress is saved to your local app data folder (`~/.local/share/ByteGPU/save.js
 
 Copyright (c) 2026 DevStarByte
 
-ByteGPU is source-available under the [PolyForm Strict License 1.0.0](LICENSE.md): you may use it for noncommercial purposes, but not distribute it, modify it or build on it.
+ByteMemory is source-available under the [PolyForm Strict License 1.0.0](LICENSE.md): you may use it for noncommercial purposes, but not distribute it, modify it or build on it.
 
 Bundled fonts, icons and libraries keep their own licenses. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

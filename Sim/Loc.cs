@@ -1,6 +1,6 @@
 using System.Globalization;
 
-namespace ByteGPU.Sim;
+namespace ByteMemory.Sim;
 
 /// <summary>
 /// Translations. Text is written in English in the code and looked up here by that English text,

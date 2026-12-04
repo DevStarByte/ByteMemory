@@ -1,4 +1,4 @@
-namespace ByteGPU.Sim;
+namespace ByteMemory.Sim;
 
 /// <summary>A chip the player designed in the workshop.</summary>
 public sealed class CustomChip
@@ -21,7 +21,7 @@ public sealed class CustomChip
     public int StateBits { get; set; }
     /// <summary>Input bits that affect the outputs right away (memory chips only).</summary>
     public int[] DirectInputs { get; set; } = [];
-    /// <summary>Bus pins: bits per input and output pin. Null when every pin is one bit (chips from ByteGPU).</summary>
+    /// <summary>Bus pins: bits per input and output pin. Null when every pin is one bit (chips from ByteMemory).</summary>
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public int[]? InputWidths { get; set; }
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]

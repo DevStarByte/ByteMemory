@@ -1,4 +1,4 @@
-namespace ByteGPU.Sim;
+namespace ByteMemory.Sim;
 
 /// <summary>All chip types and the campaign levels.</summary>
 public static class Library
