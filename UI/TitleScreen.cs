@@ -55,7 +55,7 @@ public sealed class TitleScreen : UserControl
         var wordmark = new TextBlock
         {
             Text = "BYTEMEMORY", FontFamily = Tokens.Display, FontWeight = FontWeight.Bold,
-            FontSize = 84, LetterSpacing = 14, Margin = new Thickness(-4, 0, 0, 0),
+            FontSize = 60, LetterSpacing = 8, Margin = new Thickness(-3, 0, 0, 0),
         };
         var tagline = new TextBlock { Text = Loc.T("Build computer memory from a single NAND gate."), FontSize = 17, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 30) };
         tagline.Classes.Add("subtitle");
