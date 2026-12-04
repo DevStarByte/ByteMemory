@@ -111,7 +111,7 @@ public static class Achievements
         {
             if (level.Sequence is { } seq)
             {
-                IReadOnlyDictionary<int, int> state = new Dictionary<int, int>();
+                MemoryState state = new();
                 for (int t = 0; t < seq.Ticks; t++)
                 {
                     var ev = new Evaluator(circuit, level, state);

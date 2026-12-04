@@ -59,8 +59,6 @@ static partial class De_
         ["Build the inside of your chip. The terminals on the left and right become its pins. When it does what you want, save it: it turns into a part you can use in contracts and the sandbox, priced at what its parts cost."]
             = "Bau das Innere deines Chips. Die Anschlüsse links und rechts werden zu seinen Pins. Wenn er tut, was du willst, speichere ihn: Er wird zu einem Bauteil, das du in Aufträgen und in der Sandbox nutzen kannst, zum Preis seiner Bauteile.",
         ["Your own chip, built in the workshop."] = "Dein eigener Chip, gebaut in der Werkstatt.",
-        ["This chip holds {0} bits of memory. A chip can hold at most {1} (for example 6 REGs or 3 COUNT2s)."] = "Dieser Chip enthält {0} Bit Speicher. Ein Chip darf höchstens {1} enthalten (zum Beispiel 6 REGs oder 3 COUNT2s).",
-        ["Too many inputs for this much memory: inputs plus memory bits can be at most {0}."] = "Zu viele Eingänge für so viel Speicher: Eingänge plus Speicherbits dürfen höchstens {0} sein.",
         ["A trace loops back into its own chain without passing through memory. Remove it before saving."] = "Eine Leitung führt in ihre eigene Kette zurück, ohne durch Speicher zu gehen. Entferne sie vor dem Speichern.",
         ["Give the chip a name."] = "Gib dem Chip einen Namen.",
         ["Keep the name to {0} characters."] = "Der Name darf höchstens {0} Zeichen haben.",

@@ -292,7 +292,7 @@ public static class Overlays
                 Section("play", "Testing", "Run tests plays every input combination through your circuit. Results only show once the run has finished."),
                 Section("layers", "Unlocking", "Each tutorial lesson turns the circuit you built into a chip in your parts bar, so you build on your own earlier work."),
                 Section("clock", "Memory and the clock", "After the basics, the Memory chapter adds REG, a part that remembers. Clocked boards run in ticks: each tick the logic settles, then every memory part stores its input. Use Step and Play on the board to run the clock, and the timing diagram to check every tick. For the brave: CLK gives you the bare clock signal, so you can build memory yourself from NAND gates wired in loops."),
-                Section("boxes", "Chip workshop", "After the tutorial you can design your own parts: name a chip, pick its pins, build what's inside and save it. Your chips show up in the parts bar for contracts and the sandbox, priced at what their insides cost. Chips can hold memory too, up to 6 bits."),
+                Section("boxes", "Chip workshop", "After the tutorial you can design your own parts: name a chip, pick its pins, build what's inside and save it. Your chips show up in the parts bar for contracts and the sandbox, priced at what their insides cost. Chips can hold memory too, as much as you like: a whole RAM bank fits in one chip."),
                 Section("bug", "Debugging", "In the sandbox and the chip workshop, press Debug on the board (or F10) to step through your circuit. Each step moves the signal one part further: parts it hasn't reached are greyed out, and the ones it just reached are outlined. With memory on the board, stepping past the end ticks the clock."),
                 Section("crown", "Achievements", "Milestones for your progress and for clever or frugal builds, a few of them secret. See them all from the main menu."),
                 Section("briefcase", "Contracts", "Once the tutorial is done, clients post jobs on the contract board: door locks, scoreboards, lifts, robots. Delivered contracts pay credits, and credits raise your rank so bigger clients will hire you."),
@@ -525,7 +525,7 @@ public static class Overlays
         Control? view = null;
         if (level.Sequence is { } seq)
         {
-            IReadOnlyDictionary<int, int>? state = null;
+            MemoryState? state = null;
             var got = new bool[seq.Ticks][];
             for (int t = 0; t < seq.Ticks; t++)
             {

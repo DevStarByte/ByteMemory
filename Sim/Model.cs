@@ -12,6 +12,9 @@ public sealed class Node
     /// <summary>Player-picked color tag for the part's body, 0 for the default. Same palette as <see cref="Wire.Color"/>.</summary>
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public int Color { get; set; }
+    /// <summary>A ROM's contents: one hex digit per address, address 0 first. Null for every other part.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public string? Data { get; set; }
 
     public bool IsIO => Type is "IN" or "OUT";
 }
@@ -81,14 +84,20 @@ public sealed class ChipSpec
     /// Their outputs are the state bits, so a loop through a memory part is allowed.
     /// </summary>
     public int StateBits { get; init; }
-    public Func<bool[], int, int>? Next { get; init; }
-    public bool IsStateful => Next is not null;
+    public Func<bool[], long, long>? Next { get; init; }
+    public bool IsStateful => Next is not null || Inside is not null;
+
+    /// <summary>
+    /// Live chips: custom chips with too much memory for a table. They run the board they were built on,
+    /// keeping its memory in <see cref="MemoryState.Inner"/>.
+    /// </summary>
+    public (CircuitData Board, Level Level)? Inside { get; init; }
 
     /// <summary>
     /// Custom chips with memory: outputs from (inputs, state). Null for plain memory parts, whose
     /// outputs are just their state bits.
     /// </summary>
-    public Func<bool[], int, bool[]>? StateEval { get; init; }
+    public Func<bool[], long, bool[]>? StateEval { get; init; }
     /// <summary>Input bits (flat, as for <see cref="Eval"/>) that affect the outputs right away (the rest only change the stored state).</summary>
     public int[] DirectInputs { get; init; } = [];
 
@@ -106,6 +115,21 @@ public sealed class ChipSpec
     public int OutBits => OutWidths?.Sum() ?? Outputs.Length;
     public int InOffset(int pin) => InWidths?.Take(pin).Sum() ?? pin;
     public int OutOffset(int pin) => OutWidths?.Take(pin).Sum() ?? pin;
+}
+
+/// <summary>
+/// What the memory on a board holds: each memory part's bits (and what each loop of gates holds) by node id,
+/// and the memory of the board inside each live chip.
+/// </summary>
+public sealed class MemoryState : Dictionary<int, long>
+{
+    public Dictionary<int, MemoryState> Inner { get; } = [];
+
+    public MemoryState() { }
+    public MemoryState(MemoryState other) : base(other)
+    {
+        foreach (var (id, inner) in other.Inner) Inner[id] = inner;
+    }
 }
 
 /// <summary>Moving values between flat bits and bus values.</summary>

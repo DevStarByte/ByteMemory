@@ -331,7 +331,7 @@ public sealed class GameScreen : UserControl
         var saved = save.CustomChips.First(c => c.Name == current.Title);
         Achievements.Evaluate(save);
         if (saved.Uses.Count > 0) Achievements.Unlock(save, "chipception");
-        if (saved.StateBits > 0) Achievements.Unlock(save, "total-recall");
+        if (saved.StateBits > 0 || saved.Live) Achievements.Unlock(save, "total-recall");
         ShowResult(true, existed ? Loc.F("{0} updated", current.Title) : Loc.F("{0} saved", current.Title),
             existed
                 ? Loc.F("Every board and chip that uses it now runs the new version. It costs {0} cr per part.", cost)

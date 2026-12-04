@@ -21,7 +21,9 @@ public sealed class Evaluator
     readonly Dictionary<(int node, int pin), (int node, int pin)> source = [];
     readonly Dictionary<int, ulong[]> memo = [];
     readonly HashSet<int> visiting = [];
-    readonly IReadOnlyDictionary<int, int> state;
+    readonly MemoryState state;
+    /// <summary>The board inside each live chip, evaluated with that chip's memory.</summary>
+    readonly Dictionary<int, Evaluator> inner = [];
     /// <summary>What every gate in a loop held when this evaluation started.</summary>
     readonly Dictionary<int, ulong[]> held = [];
     /// <summary>The previous pass's outputs, read where a loop closes on itself.</summary>
@@ -41,11 +43,11 @@ public sealed class Evaluator
     /// </summary>
     public IReadOnlyDictionary<int, ulong[]> Values => memo;
 
-    public Evaluator(CircuitData circuit, Level level, IReadOnlyDictionary<int, int>? state = null)
+    public Evaluator(CircuitData circuit, Level level, MemoryState? state = null)
     {
         this.circuit = circuit;
         this.level = level;
-        this.state = state ?? new Dictionary<int, int>();
+        this.state = state ?? new MemoryState();
         LoopsAllowed = level.IsSequential || level.IsSandbox;
         byId = circuit.Nodes.ToDictionary(n => n.Id);
         foreach (var w in circuit.Wires)
@@ -171,16 +173,19 @@ public sealed class Evaluator
             outs = [];
         else if (node.Type == "CLK")
             outs = [clock ? 1UL : 0];
+        else if (node.Type == Library.Rom)
+            outs = [(ulong)Library.RomWord(node.Data, (int)InputValue(id, 0))];
+        else if (Library.Chips[node.Type] is { Inside: not null } live)
+            // A live chip: run its board on the inputs that reach its outputs right away, as for a chip with a table.
+            outs = Split(Inside(id, live).Run(ReadInputs(id, live, DirectPins(live))), live, output: true);
         else if (Library.Chips[node.Type] is { IsStateful: true } mem)
         {
-            int bits = state.TryGetValue(id, out var v) ? v : 0;
+            long bits = state.TryGetValue(id, out var v) ? v : 0;
             if (mem.StateEval is { } eval)
             {
                 // A custom chip with memory: only the inputs that reach its outputs right away are read now,
                 // so a loop through its memory is allowed, just like a loop through a REG.
-                var direct = Enumerable.Range(0, mem.Inputs.Length)
-                    .Where(p => mem.DirectInputs.Any(b => b >= mem.InOffset(p) && b < mem.InOffset(p) + mem.InWidth(p)));
-                outs = Split(eval(ReadInputs(id, mem, direct), bits), mem, output: true);
+                outs = Split(eval(ReadInputs(id, mem, DirectPins(mem)), bits), mem, output: true);
             }
             else
             {
@@ -199,18 +204,37 @@ public sealed class Evaluator
         return outs;
     }
 
+    /// <summary>Input pins holding at least one of a chip's <see cref="ChipSpec.DirectInputs"/>.</summary>
+    static IEnumerable<int> DirectPins(ChipSpec spec) =>
+        Enumerable.Range(0, spec.Inputs.Length)
+            .Where(p => spec.DirectInputs.Any(b => b >= spec.InOffset(p) && b < spec.InOffset(p) + spec.InWidth(p)));
+
+    Evaluator Inside(int id, ChipSpec spec)
+    {
+        if (!inner.TryGetValue(id, out var ev))
+            inner[id] = ev = new Evaluator(spec.Inside!.Value.Board, spec.Inside.Value.Level, state.Inner.GetValueOrDefault(id));
+        return ev;
+    }
+
     /// <summary>
     /// What every memory part stores on the next clock tick (call after <see cref="Run"/>). Boards with loops
     /// also get the clock pulse: CLK goes to 1, everything settles, CLK drops back to 0 and settles again,
     /// and what the loops then hold is kept for the next tick.
     /// </summary>
-    public Dictionary<int, int> NextState()
+    public MemoryState NextState()
     {
-        var next = new Dictionary<int, int>();
+        var next = new MemoryState();
         foreach (var n in circuit.Nodes)
         {
             if (n.IsIO || !Library.Chips.TryGetValue(n.Type, out var spec) || !spec.IsStateful) continue;
-            next[n.Id] = spec.Next!(ReadInputs(n.Id, spec), state.TryGetValue(n.Id, out var v) ? v : 0) & ((1 << spec.StateBits) - 1);
+            if (spec.Inside is not null)
+            {
+                var ev = Inside(n.Id, spec);
+                ev.Run(ReadInputs(n.Id, spec));
+                next.Inner[n.Id] = ev.NextState();
+                continue;
+            }
+            next[n.Id] = spec.Next!(ReadInputs(n.Id, spec), state.TryGetValue(n.Id, out var v) ? v : 0) & (long)Bits.Mask(spec.StateBits);
         }
         if (LoopsAllowed && HasLoops && !HasCycle)
         {
@@ -230,9 +254,9 @@ public sealed class Evaluator
     /// The stored state with what the loops hold right now (after <see cref="Run"/>), so a latch keeps
     /// its value when an input changes between ticks.
     /// </summary>
-    public Dictionary<int, int> CurrentState()
+    public MemoryState CurrentState()
     {
-        var now = new Dictionary<int, int>(state);
+        var now = new MemoryState(state);
         if (LoopsAllowed && HasLoops && !HasCycle)
             foreach (var (id, v) in memo)
                 if (IsGate(byId[id])) now[id] = Pack(Join(v, Library.Chips[byId[id].Type]));
@@ -243,17 +267,17 @@ public sealed class Evaluator
     static bool IsGate(Node n) =>
         !n.IsIO && n.Type != "CLK" && Library.Chips.TryGetValue(n.Type, out var s) && !s.IsStateful;
 
-    static int Pack(bool[] v)
+    static long Pack(bool[] v)
     {
-        int bits = 0;
-        for (int i = 0; i < v.Length && i < 32; i++) if (v[i]) bits |= 1 << i;
+        long bits = 0;
+        for (int i = 0; i < v.Length && i < 64; i++) if (v[i]) bits |= 1L << i;
         return bits;
     }
 
-    static bool[] Unpack(int bits, int count)
+    static bool[] Unpack(long bits, int count)
     {
         var v = new bool[count];
-        for (int i = 0; i < count && i < 32; i++) v[i] = ((bits >> i) & 1) == 1;
+        for (int i = 0; i < count && i < 64; i++) v[i] = ((bits >> i) & 1) == 1;
         return v;
     }
 

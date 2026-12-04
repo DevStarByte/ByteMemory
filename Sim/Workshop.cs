@@ -19,6 +19,13 @@ public sealed class CustomChip
     /// Otherwise it is indexed by (state &lt;&lt; inputs) | row and holds output bits | next state &lt;&lt; 8.
     /// </summary>
     public int StateBits { get; set; }
+    /// <summary>
+    /// Too much memory for a table: the chip runs its <see cref="Source"/> board instead, and
+    /// <see cref="Table"/> is empty and <see cref="StateBits"/> 0 (so games without live chips read it as a
+    /// chip whose outputs stay 0 rather than failing).
+    /// </summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool Live { get; set; }
     /// <summary>Input bits that affect the outputs right away (memory chips only).</summary>
     public int[] DirectInputs { get; set; } = [];
     /// <summary>Bus pins: bits per input and output pin. Null when every pin is one bit (chips from ByteMemory).</summary>
@@ -34,7 +41,10 @@ public static class Workshop
     public const int MaxPins = 8, MaxNameLength = 10, MaxPinLength = 8, MaxPinWidth = 8;
     /// <summary>Output bits a chip may have: its table keeps them in the low 8 bits of each entry.</summary>
     public const int MaxOutputBits = 8;
-    /// <summary>Memory a chip may hold, and the most inputs plus memory bits its table can cover.</summary>
+    /// <summary>
+    /// Memory a chip's table may cover, and the most inputs plus memory bits for a table. A chip with more
+    /// memory becomes a live chip.
+    /// </summary>
     public const int MaxStateBits = 6, MaxTableBits = 14;
 
     /// <summary>
@@ -120,14 +130,32 @@ public static class Workshop
     {
         var table = c.Table;
         int outs = c.OutputWidths?.Sum() ?? c.Outputs.Length; // output bits
+        if (c.Live)
+        {
+            Library.Chips[c.Name] = new ChipSpec
+            {
+                Name = c.Name,
+                Inputs = c.Inputs,
+                Outputs = c.Outputs,
+                InWidths = c.InputWidths,
+                OutWidths = c.OutputWidths,
+                Category = ChipCategory.Custom,
+                Summary = "Your own chip, built in the workshop.",
+                Cost = c.Cost,
+                DirectInputs = c.DirectInputs,
+                Inside = (c.Source, LevelFor(c)),
+                Eval = ins => new bool[outs],
+            };
+            return;
+        }
         if (c.StateBits > 0)
         {
             int n = c.InputWidths?.Sum() ?? c.Inputs.Length;
-            int Index(bool[] ins, int state)
+            int Index(bool[] ins, long state)
             {
                 int row = 0;
                 for (int i = 0; i < ins.Length; i++) if (ins[i]) row |= 1 << i;
-                return (state << n) | row;
+                return ((int)state << n) | row;
             }
             Library.Chips[c.Name] = new ChipSpec
             {
@@ -179,7 +207,7 @@ public static class Workshop
 
     public static bool IsCustom(string type) => Library.Chips.TryGetValue(type, out var s) && s.Category == ChipCategory.Custom;
 
-    public sealed record Compiled(int[] Table, int Cost, List<string> Uses, bool Cycle, int StateBits, int[] DirectInputs);
+    public sealed record Compiled(int[] Table, int Cost, List<string> Uses, bool Cycle, int StateBits, int[] DirectInputs, bool Live = false);
 
     /// <summary>
     /// Turns a board into a chip: its table, price and the custom chips it uses. Boards with memory are
@@ -201,13 +229,19 @@ public static class Workshop
             offsets[m.Id] = k;
             k += Library.Chips[m.Type].StateBits;
         }
-        if (k > MaxStateBits || n + k > MaxTableBits) return new Compiled([], cost, uses, false, k, []);
+        if (memory.Any(m => Library.Chips[m.Type].Inside is not null) || k > MaxStateBits || n + k > MaxTableBits)
+        {
+            // Too much memory to tabulate: a live chip. One run over the whole board finds loops without memory.
+            var check = new Evaluator(board, level);
+            check.Run(new bool[n], evaluateAll: true);
+            return new Compiled([], cost, uses, check.HasCycle, 0, LiveDirectInputs(board, level), Live: true);
+        }
 
         var table = new int[1 << (n + k)];
         bool cycle = false;
         for (int s = 0; s < 1 << k; s++)
         {
-            var st = new Dictionary<int, int>();
+            var st = new MemoryState();
             foreach (var m in memory) st[m.Id] = (s >> offsets[m.Id]) & ((1 << Library.Chips[m.Type].StateBits) - 1);
             var ev = new Evaluator(board, level, st);
             for (int r = 0; r < 1 << n; r++)
@@ -217,9 +251,9 @@ public static class Workshop
                 for (int i = 0; i < o.Length; i++) if (o[i]) bits |= 1 << i;
                 if (k > 0)
                 {
-                    int next = 0;
+                    long next = 0;
                     foreach (var (id, v) in ev.NextState()) next |= v << offsets[id];
-                    bits |= next << 8;
+                    bits |= (int)next << 8;
                 }
                 table[(s << n) | r] = bits;
             }
@@ -239,14 +273,41 @@ public static class Workshop
         return new Compiled(table, cost, uses, cycle, k, direct.ToArray());
     }
 
+    /// <summary>
+    /// The input bits of a live chip that reach an output right away: those whose terminal has a path to an
+    /// OUT terminal that doesn't pass through memory (or only through a memory chip's own direct inputs).
+    /// </summary>
+    static int[] LiveDirectInputs(CircuitData board, Level level)
+    {
+        var byId = board.Nodes.ToDictionary(x => x.Id);
+        var source = new Dictionary<(int, int), int>();
+        foreach (var w in board.Wires) source[(w.ToNode, w.ToPin)] = w.FromNode;
+        var seen = new HashSet<int>();
+        var direct = new List<int>();
+        var stack = new Stack<int>(board.Nodes.Where(x => x.Type == "OUT").Select(x => x.Id));
+        while (stack.Count > 0)
+        {
+            var node = byId[stack.Pop()];
+            if (!seen.Add(node.Id)) continue;
+            if (node.Type == "IN")
+            {
+                if (node.Index < level.Inputs.Length)
+                    direct.AddRange(Enumerable.Range(level.InOffset(node.Index), level.InWidth(node.Index)));
+                continue;
+            }
+            IEnumerable<int> pins = node.Type == "OUT" ? [0] : Enumerable.Range(0, Library.InCount(node));
+            if (!node.IsIO && Library.Chips.TryGetValue(node.Type, out var spec) && spec.IsStateful)
+                pins = pins.Where(p => spec.DirectInputs.Any(b => b >= spec.InOffset(p) && b < spec.InOffset(p) + spec.InWidth(p)));
+            foreach (int p in pins)
+                if (source.TryGetValue((node.Id, p), out var from) && byId.ContainsKey(from)) stack.Push(from);
+        }
+        return direct.Order().ToArray();
+    }
+
     /// <summary>Saves a chip from its workshop board, then rebuilds every chip that depends on it.</summary>
     public static string? Save(SaveGame save, Level level, CircuitData board)
     {
         var compiled = Compile(board, level);
-        if (compiled.StateBits > MaxStateBits)
-            return Loc.F("This chip holds {0} bits of memory. A chip can hold at most {1} (for example 6 REGs or 3 COUNT2s).", compiled.StateBits, MaxStateBits);
-        if (level.InputBits + compiled.StateBits > MaxTableBits)
-            return Loc.F("Too many inputs for this much memory: inputs plus memory bits can be at most {0}.", MaxTableBits);
         if (compiled.Cycle) return Loc.T("A trace loops back into its own chain without passing through memory. Remove it before saving.");
 
         var chip = save.CustomChips.FirstOrDefault(c => c.Name == level.Title);
@@ -259,15 +320,21 @@ public static class Workshop
             };
             save.CustomChips.Add(chip);
         }
+        chip.Source = Clone(board);
+        Apply(chip, compiled);
+        RebuildDependents(save, chip.Name);
+        return null;
+    }
+
+    static void Apply(CustomChip chip, Compiled compiled)
+    {
         chip.Table = compiled.Table;
         chip.Cost = compiled.Cost;
         chip.Uses = compiled.Uses;
         chip.StateBits = compiled.StateBits;
         chip.DirectInputs = compiled.DirectInputs;
-        chip.Source = Clone(board);
+        chip.Live = compiled.Live;
         Register(chip);
-        RebuildDependents(save, chip.Name);
-        return null;
     }
 
     /// <summary>Chips that contain <paramref name="name"/>, directly or through other chips.</summary>
@@ -291,13 +358,7 @@ public static class Workshop
         while (pending.Count > 0)
         {
             var next = save.CustomChips.First(c => pending.Contains(c.Name) && !c.Uses.Any(pending.Contains));
-            var compiled = Compile(next.Source, LevelFor(next));
-            next.Table = compiled.Table;
-            next.Cost = compiled.Cost;
-            next.Uses = compiled.Uses;
-            next.StateBits = compiled.StateBits;
-            next.DirectInputs = compiled.DirectInputs;
-            Register(next);
+            Apply(next, Compile(next.Source, LevelFor(next)));
             pending.Remove(next.Name);
         }
     }

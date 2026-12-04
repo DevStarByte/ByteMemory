@@ -44,6 +44,18 @@ public static class Library
                 StateBits = 1, Next = (i, s) => i[1] ? (i[0] ? 1 : 0) : s, Eval = _ => [false] },
         new() { Name = "COUNT2", Summary = "Memory: a 2-bit counter. On each tick where EN is 1, Q1 Q0 counts up by one (0, 1, 2, 3, then back to 0).", Cost = 16, Inputs = ["EN"], Outputs = ["Q0", "Q1"], Category = ChipCategory.Memory,
                 StateBits = 2, Next = (i, s) => i[0] ? s + 1 : s, Eval = _ => [false, false] },
+        // Shared with ByteCPU: same name, pins and cost.
+        new() { Name = "REG4", Summary = "Memory: a 4-bit register. On a tick where LOAD is 1, stores D. Q shows what's stored.", Cost = 40,
+                Inputs = ["D", "LOAD"], InWidths = [4, 1], Outputs = ["Q"], OutWidths = [4], Category = ChipCategory.Memory,
+                StateBits = 4, Next = (i, s) => i[4] ? N(i, 0, 4) : s, Eval = _ => new bool[4] },
+        new() { Name = "RAM16x4", Summary = "Memory: 16 addresses of 4 bits each. Q always shows what's stored at address A. On a tick where WE is 1, D is written to address A.", Cost = 320,
+                Inputs = ["A", "D", "WE"], InWidths = [4, 4, 1], Outputs = ["Q"], OutWidths = [4], Category = ChipCategory.Memory,
+                StateBits = 64, DirectInputs = [0, 1, 2, 3],
+                Next = (i, s) => i[8] ? s & ~(0xFL << 4 * N(i, 0, 4)) | (long)N(i, 4, 4) << 4 * N(i, 0, 4) : s,
+                StateEval = (i, s) => Nibble((int)(s >> 4 * N(i, 0, 4)) & 15), Eval = _ => new bool[4] },
+        // Its contents are set on the board (Node.Data), so the evaluator reads them itself.
+        new() { Name = Rom, Summary = "Read-only memory: 16 addresses of 4 bits each, set on the board. Q shows what's stored at address A. Right-click it to edit its contents.", Cost = 120,
+                Inputs = ["A"], InWidths = [4], Outputs = ["Q"], OutWidths = [4], Category = ChipCategory.Memory, Eval = _ => new bool[4] },
         // The clock itself, for building memory from NAND gates. The evaluator drives its output.
         new() { Name = "CLK", Summary = "The clock signal: 0 while the logic settles, then a short pulse of 1 on every tick. With it, NAND gates wired in loops can remember, just like a REG.", Cost = 1,
                 Inputs = [], Outputs = ["CLK"], Category = ChipCategory.Memory, Eval = _ => [false] },
@@ -66,6 +78,14 @@ public static class Library
         }
         return new SequenceTest(ins, exp);
     }
+
+    public const string Rom = "ROM16x4";
+
+    /// <summary>The word at <paramref name="address"/> of a ROM's contents (<see cref="Node.Data"/>): one hex digit per address.</summary>
+    public static int RomWord(string? data, int address) =>
+        data is not null && address < data.Length && Uri.IsHexDigit(data[address]) ? Convert.ToInt32(data[address].ToString(), 16) : 0;
+
+    static bool[] Nibble(int v) => [Bit(v, 0), Bit(v, 1), Bit(v, 2), Bit(v, 3)];
 
     static int N(bool[] i, int from, int count)
     {

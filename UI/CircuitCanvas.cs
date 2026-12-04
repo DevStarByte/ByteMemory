@@ -226,7 +226,7 @@ public sealed class CircuitCanvas : Control
         Circuit = circuit;
         LiveInputs = new bool[level.InputBits];
         liveOutputs = [];
-        State = [];
+        State = new();
         TickCount = 0;
         placingType = null;
         hoverNode = null;
@@ -392,6 +392,7 @@ public sealed class CircuitCanvas : Control
         {
             var added = Circuit.Add(n.Type, SnapTo(origin.X + n.X - minX), SnapTo(origin.Y + n.Y - minY));
             added.Color = n.Color;
+            added.Data = n.Data;
             map[n.Id] = added.Id;
             selected.Add(added.Id);
         }
@@ -405,7 +406,7 @@ public sealed class CircuitCanvas : Control
     // ---------- clock ----------
 
     /// <summary>What each memory part currently stores, by node id.</summary>
-    public Dictionary<int, int> State { get; private set; } = [];
+    public MemoryState State { get; private set; } = new();
     public int TickCount { get; private set; }
     public bool[] LiveOutputs => liveOutputs;
     public event Action? Ticked;
@@ -478,7 +479,7 @@ public sealed class CircuitCanvas : Control
     /// <summary>Clear all memory back to zero.</summary>
     public void ResetState()
     {
-        State = [];
+        State = new();
         TickCount = 0;
         Recompute();
         Ticked?.Invoke();
