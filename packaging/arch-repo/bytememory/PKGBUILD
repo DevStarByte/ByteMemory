@@ -11,7 +11,7 @@
 pkgname=bytememory
 pkgver=1.2.0  # set by the release workflow
 pkgrel=1
-pkgdesc="Logic-circuit puzzle game: build a GPU from a single NAND gate"
+pkgdesc="Logic-circuit puzzle game: build computer memory from a single NAND gate"
 conflicts=('bytememory-beta')
 arch=('x86_64')
 url="https://github.com/DevStarByte/ByteMemory"

@@ -1,10 +1,10 @@
 [Desktop Entry]
 Type=Application
 Name=ByteMemory
-Comment=Build a graphics chip from a single NAND gate
+Comment=Build computer memory from a single NAND gate
 Exec=bytememory
 Terminal=false
 Categories=Game;LogicGame;Education;
-Keywords=logic;circuit;gates;puzzle;gpu;
+Keywords=logic;circuit;gates;puzzle;memory;ram;
 Icon=bytememory
 StartupWMClass=ByteMemory

@@ -11,7 +11,7 @@ pkgname=bytememory-beta
 pkgver=1.2.0  # set by the release workflow
 pkgrel=1
 _ver="${pkgver/beta/-beta}"
-pkgdesc="Logic-circuit puzzle game: build a GPU from a single NAND gate (pre-release)"
+pkgdesc="Logic-circuit puzzle game: build computer memory from a single NAND gate (pre-release)"
 provides=("bytememory=$pkgver")
 conflicts=('bytememory')
 arch=('x86_64')

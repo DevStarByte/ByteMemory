@@ -5,8 +5,8 @@ using Avalonia.Media;
 namespace ByteMemory.UI;
 
 /// <summary>
-/// ByteMemory mark: a chamfered die with pin rows on all four sides and a lit core,
-/// drawn on a 32x32 grid like the ByteOracle eye.
+/// ByteMemory mark: the chamfered die with pin rows on all four sides shared by ByteGPU and ByteCPU,
+/// with a 3×3 array of memory cells in its core, some of them holding a 1. Drawn on a 32x32 grid.
 /// </summary>
 public sealed class LogoMark : Control
 {
@@ -32,7 +32,14 @@ public sealed class LogoMark : Control
             ctx.DrawLine(pins, new Point(26.5, t), new Point(30.5, t));
         }
 
-        ctx.FillRectangle(Tokens.Accent, new Rect(12, 12, 8, 8));
-        ctx.FillRectangle(Tokens.BgBase, new Rect(14.5, 14.5, 3, 3));
+        // The cells, row by row: lit ones hold a 1.
+        const string bits = "101011110";
+        var cellPen = new Pen(Tokens.Accent, 0.7);
+        for (int k = 0; k < 9; k++)
+        {
+            var cell = new Rect(10.6 + (k % 3) * 4, 10.6 + (k / 3) * 4, 2.8, 2.8);
+            if (bits[k] == '1') ctx.FillRectangle(Tokens.Accent, cell);
+            else ctx.DrawRectangle(null, cellPen, cell.Deflate(0.35));
+        }
     }
 }
