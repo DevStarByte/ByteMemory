@@ -154,7 +154,7 @@ public static class Career
             case LevelKind.Workshop:
                 return true;
             case LevelKind.Lesson:
-                // Lessons go in order within a chapter; the later chapters (Memory, Graphics) each open
+                // Lessons go in order within a chapter; the later chapters (Memory and on) each open
                 // once the basics are done, so they can be played in either order.
                 var chapter = Lessons.Where(l => l.Chapter == level.Chapter).ToList();
                 int i = chapter.IndexOf(level);

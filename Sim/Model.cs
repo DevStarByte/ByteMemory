@@ -172,6 +172,8 @@ public sealed class Level
     public int Budget { get; init; }
     /// <summary>Contracts: part of the fixed storyline (always offered in order) rather than the random board.</summary>
     public bool Story { get; init; }
+    /// <summary>Contracts: the end of the main storyline, celebrated when delivered.</summary>
+    public bool Finale { get; init; }
     /// <summary>Clocked levels are tested tick by tick instead of with a truth table.</summary>
     public SequenceTest? Sequence { get; init; }
     /// <summary>
