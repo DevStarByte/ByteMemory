@@ -210,22 +210,58 @@ public static class LessonGuides
                     "XNOR is 1 when the bits match."),
             ]),
 
-        ["m-delay"] = new("Circuits that remember",
+        ["l-sr"] = new("A loop that remembers",
             [
-                "So far every output followed the inputs instantly. To count, store or animate anything, a circuit needs memory.",
-                "Clocked boards run in ticks. On each tick the logic settles, the outputs are read, and then every memory part stores what's on its input.",
-                "A REG (register) holds one bit. Its Q output shows what its D input was on the previous tick. Use Step on the board to move the clock one tick at a time, and the timing diagram to see every tick of the test.",
+                "Wire a gate's output back into its own chain and the signal chases its own tail. Usually that's a mistake, but done right, a loop settles into one of two stable states and stays there. That's memory.",
+                "Take two NOR gates and wire each one's output into the other's input. If Q is 1, the other NOR sees a 1 and outputs 0, which keeps Q at 1. If Q is 0, it all holds the other way round. Either state holds itself.",
+                "The free inputs push it over: a 1 on S forces the loop to Q = 1, a 1 on R forces it to Q = 0. When both go back to 0, the loop keeps whatever it was pushed to.",
             ],
             [
-                "One REG does the whole job: IN into D, Q out to OUT.",
-                "Memory starts at 0, so OUT is 0 on the very first tick.",
-                "Feeling brave? Use CLK and NAND gates wired in loops instead of the REG. Double-click a REG to see how it's done.",
+                "R goes into the NOR whose output is Q; S goes into the other one.",
+                "The board runs tick by tick so you can see Q hold on to its value. Flip S, then flip it back.",
+                "This is the only lesson where a loop through plain gates is the answer, not a bug.",
             ],
             [
-                Q("IN was 1 on the last tick and is 0 now. What does a REG wired to IN show on Q right now?", ["0", "1"], 1,
+                Q("S was 1 a moment ago and is now 0. R is 0. What is Q?", ["0", "1"], 1,
+                    "S set the latch, and with both inputs at 0 it keeps that value."),
+                Q("What does a NOR output when one of its inputs is 1?", ["0", "1", "It depends on the other input"], 0,
+                    "NOR is 1 only when both inputs are 0."),
+            ],
+            Reference: "NOR"),
+
+        ["l-dlatch"] = new("Storing a bit on one wire",
+            [
+                "An SR latch needs a set button and a reset button. Most of the time you just want to say: store this bit, now.",
+                "A D latch does that. D is the bit, EN (enable) says when. While EN is 1 the latch is transparent: Q simply follows D. The moment EN drops to 0, Q freezes at whatever D was.",
+                "Inside, it's an SR latch with a little logic in front: set when D is 1 and EN is 1, reset when D is 0 and EN is 1. With EN at 0, both S and R stay 0, so the latch holds.",
+            ],
+            [
+                "S = D AND EN. R = (NOT D) AND EN.",
+                "Rebuild the two-NOR latch from the last lesson behind those gates.",
+            ],
+            [
+                Q("EN is 1 and D changes from 0 to 1. What does Q do?", ["Stays 0", "Changes to 1 right away", "Changes on the next tick"], 1,
+                    "While EN is 1 the latch is transparent: Q follows D."),
+                Q("EN is 0. What are S and R inside the latch?", ["Both 0", "Both 1", "S = D, R = NOT D"], 0,
+                    "Both ANDs see EN = 0, so neither sets nor resets: the latch holds."),
+            ]),
+
+        ["l-flipflop"] = new("One step per tick",
+            [
+                "A D latch follows D for as long as it's enabled. In a clocked circuit that's a problem: a value could race through several latches in a row within one tick.",
+                "Clocked boards run in ticks. On each tick the logic settles, the outputs are read, and then the clock pulses. CLK shows that clock: 0 while things settle, then a short 1.",
+                "A flip-flop is two D latches in a row. The first is open while CLK is 0 and takes in D. The second opens only while CLK is 1 and copies what the first holds. So a bit moves exactly one step per tick, and Q shows what D was one tick ago.",
+            ],
+            [
+                "First latch: D in, enabled by NOT CLK. Second latch: the first latch's Q in, enabled by CLK.",
+                "Memory starts at 0, so Q is 0 on the very first tick.",
+                "Finish it and REG, the flip-flop as one part, is yours. Double-click a REG later to see a version built from 9 NANDs.",
+            ],
+            [
+                Q("D was 1 on the last tick and is 0 now. What does the flip-flop show on Q right now?", ["0", "1"], 1,
                     "Q shows what D was one tick ago."),
-                Q("When does a REG store a new value?", ["Whenever its input changes", "On every clock tick", "Only when the tests start"], 1,
-                    "Memory parts only store on a tick, so the logic has time to settle first."),
+                Q("Why two latches and not one?", ["So a bit moves only one step per tick", "To store two bits", "To make it faster"], 0,
+                    "The two latches are never open at the same time, so nothing can race through."),
             ]),
 
         ["m-toggle"] = new("Feedback",
@@ -281,5 +317,200 @@ public static class LessonGuides
                 Q("When does Q1 change?", ["On every tick", "When Q0 and EN are both 1", "When EN is 0"], 1,
                     "That's exactly when bit 0 carries."),
             ]),
+        // ---------- Registers (Buses, REG4 and MUX4 as in ByteCPU) ----------
+        ["a-bus"] = new("Numbers on buses",
+            [
+                "One wire carries one bit. A 4-bit number needs four wires, and memory moves whole words around all the time, so wiring them one bit at a time gets tiring fast.",
+                "A bus is a bundle of wires drawn as one thick trace. It carries a whole number, and the board shows its value. Bus pins are drawn as tall pads and connect only to buses of the same width.",
+                "When you need the bits themselves, SPLIT4 unbundles a bus into its four wires, and JOIN4 bundles four wires back into a bus.",
+            ],
+            [
+                "Bit 0 of A becomes bit 1 of D, bit 1 becomes bit 2, and so on. Bit 3 falls off the top: that's C.",
+                "Nothing goes into bit 0 of D. An unwired pin reads 0, which is exactly what doubling needs.",
+                "Click the A terminal to count it up and watch D: 1, 2, 3 become 2, 4, 6.",
+            ],
+            [
+                Q("A = 6 (0110). What is D?", ["12", "3", "7"], 0,
+                    "Every bit moves up one place: 0110 becomes 1100 = 12."),
+                Q("Which part turns a 4-bit bus into four separate wires?", ["JOIN4", "SPLIT4", "MUX4"], 1,
+                    "SPLIT4 splits a bus apart; JOIN4 does the opposite."),
+            ]),
+
+        ["r-reg4"] = new("A whole number that stays",
+            [
+                "A word of memory is a row of memory cells that hold one number together. That row is a register.",
+                "Like HOLD, a register only takes a new value when told to. Otherwise it keeps what it has, tick after tick.",
+            ],
+            [
+                "Four HOLDs side by side, all listening to the same LOAD.",
+                "Run the clock with Step and watch Q change only on ticks where LOAD is 1.",
+            ],
+            [
+                Q("Q is 9. On the next tick LOAD = 0 and D = 4. What is Q after the tick?", ["9", "4", "0"], 0,
+                    "With LOAD at 0, the register keeps its value."),
+                Q("How many bits of memory does REG4 hold?", ["1", "4", "16"], 1,
+                    "One bit per memory cell, four cells."),
+            ]),
+
+        ["u-mux4"] = new("Choosing a whole number",
+            [
+                "Reading memory means choosing: which register's word goes out on the wires? Each choice is a selector, a MUX, and for 4-bit numbers you need four of them working together.",
+                "All four share the same SEL, so the whole number switches at once.",
+            ],
+            [
+                "MUX picks A when SEL is 0 and B when SEL is 1. Use one per bit.",
+                "Wire SEL to all four MUXes. Ctrl + drop keeps the wire for more pins.",
+            ],
+            [
+                Q("SEL = 1, A = 3, B = 12. What is O?", ["3", "12", "15"], 1,
+                    "SEL = 1 picks B."),
+                Q("How many MUX parts does an 8-bit selector need?", ["1", "4", "8"], 2,
+                    "One for each bit."),
+            ],
+            Reference: "MUX"),
+
+        ["r-file"] = new("Two registers, one set of pins",
+            [
+                "Real chips don't give every register its own pins: that would need far too many. Instead, registers share the same data wires, and a select signal says which one you mean.",
+                "Reading: a selector picks which register's word reaches Q. Writing: the word on D goes to every register, but only the selected one gets LOAD.",
+                "That's a register file, the smallest kind of addressable memory. SEL is its address.",
+            ],
+            [
+                "R0's LOAD is WE AND NOT SEL. R1's LOAD is WE AND SEL.",
+                "A MUX4 with SEL on its SEL input picks the word for Q.",
+                "D can go straight to both registers: only the one that gets LOAD stores it.",
+            ],
+            [
+                Q("SEL = 1 and WE = 1. Which register stores D?", ["R0", "R1", "Both"], 1,
+                    "SEL picks R1, and only the picked register gets LOAD."),
+                Q("SEL = 0 and WE = 0. What does Q show?", ["What's in R0", "What's in R1", "0"], 0,
+                    "Q always shows the register SEL picks, writing or not."),
+            ]),
+
+        // ---------- Addresses ----------
+        ["addr-dec"] = new("One line per address",
+            [
+                "Memory gives every word a number, its address. To write a word, the address has to wake up exactly one of them.",
+                "A decoder does that: two address bits give four combinations, and each combination switches on its own output line. Address 2 (A1 = 1, A0 = 0) lights Y2 and nothing else.",
+                "EN (enable) switches the whole decoder off. That's how memory writes only when it's told to.",
+            ],
+            [
+                "Each output is an AND of three things: EN and the two address bits, some of them flipped.",
+                "Y0 needs NOT A0 and NOT A1. Y3 needs A0 and A1.",
+                "Two NOTs are enough for the whole decoder: share them.",
+            ],
+            [
+                Q("A1 = 0, A0 = 1, EN = 1. Which output is 1?", ["Y0", "Y1", "Y2"], 1,
+                    "A1 A0 = 01 is address 1."),
+                Q("How many outputs does a decoder with 3 address bits need?", ["3", "6", "8"], 2,
+                    "3 bits give 2 × 2 × 2 = 8 addresses."),
+            ],
+            Reference: "AND"),
+
+        ["addr-cell"] = new("A bit on a shared wire",
+            [
+                "A real memory chip is a grid of cells, thousands of them on the same wires. Each cell has a select line from the decoder; only the selected cell reacts.",
+                "To store, a cell needs to be selected and told to write. To read, a selected cell puts its bit on the output, and every other cell puts out 0. Then the outputs of all the cells can simply be ORed together.",
+            ],
+            [
+                "HOLD stores D when its LOAD is 1. LOAD = SEL AND WE.",
+                "On the way out: Q = stored bit AND SEL.",
+            ],
+            [
+                Q("SEL = 0, WE = 1. Does the cell store D?", ["Yes", "No"], 1,
+                    "A cell that isn't selected ignores the write."),
+                Q("Why does an unselected cell output 0?", ["To save power", "So many cells can be ORed onto one wire", "It can't output anything else"], 1,
+                    "Only the selected cell's bit gets through the OR."),
+            ]),
+
+        ["addr-ram"] = new("Random-access memory",
+            [
+                "Put the last few lessons together and you have RAM: words in registers, a decoder to pick which one is written, and selectors to pick which one is read.",
+                "Random access means you can reach any word in one step, just by its address, rather than waiting for it to come round.",
+                "Reading happens straight away: change the address and Q shows the new word in the same tick. Writing happens on the tick, like every register.",
+            ],
+            [
+                "Four REG4s, each one's D wired to D.",
+                "DEC2 with A0, A1 and WE as its enable: each Y goes to one register's LOAD.",
+                "Three MUX4s read: two pick within a pair using A0, the third picks the pair using A1.",
+            ],
+            [
+                Q("A1 A0 = 10 and WE = 1. Which word is written?", ["Word 1", "Word 2", "All of them"], 1,
+                    "10 in binary is 2."),
+                Q("You write 7 to word 3 on one tick. When does Q show 7 at address 3?", ["The same tick", "From the next tick"], 1,
+                    "Like every register, the word is stored on the tick."),
+            ]),
+
+        // ---------- Structures ----------
+        ["st-rom"] = new("Memory you can't write",
+            [
+                "Some words never change: the code a computer runs when it switches on, the shapes of letters, tables of numbers. They go into ROM, read-only memory, set when the chip is made.",
+                "A ROM is really just a truth table: for each address it gives a word. You could build it from gates, but a ROM part lets you type the table in.",
+                "Place a ROM16x4 and double-click it to type its contents: one hex digit per address, address 0 first. Hex digits go from 0 to 9 and then A (10) to F (15).",
+            ],
+            [
+                "The digits of π are 3141592653589793. All of them are below 10, so each is one hex digit.",
+                "The ROM shows its contents on the part, with the word at the current address lit.",
+            ],
+            [
+                Q("What does a ROM do with the word on its input?", ["Stores it", "Nothing: its input is an address", "Adds it"], 1,
+                    "A ROM only has an address input. Its words are fixed."),
+                Q("Which hex digit stands for 12?", ["C", "B", "12"], 0,
+                    "A is 10, B is 11, C is 12."),
+            ]),
+
+        ["st-stack"] = new("Last in, first out",
+            [
+                "A stack works like a pile of plates: you put new ones on top and take from the top. Programs use one to remember where they came from and what they were doing.",
+                "This stack is built from registers in a row. On a push every word moves one place down and D goes in on top. On a pop every word moves one place up and the top one is gone.",
+            ],
+            [
+                "Every register's LOAD is PUSH OR POP: they all move together.",
+                "In front of each register, a MUX4 with PUSH on SEL picks the neighbour above (on a push) or below (on a pop).",
+                "The top register takes D on a push. The bottom one takes nothing on a pop: leave that MUX4 input unwired and it reads 0.",
+            ],
+            [
+                Q("Push 3, push 8, pop. What's on top?", ["3", "8", "0"], 0,
+                    "8 came off with the pop, so 3 is on top again."),
+                Q("What happens to the bottom word when you push onto a full stack?", ["It's lost", "It moves to the top", "The push is ignored"], 0,
+                    "Everything moves down one place, and the bottom word falls off."),
+            ]),
+
+        ["st-queue"] = new("First in, first out",
+            [
+                "A queue keeps words in the order they arrived: keyboard presses, print jobs, parcels. The oldest one is served first.",
+                "Moving every word on each pop would work, but there's a cheaper way: leave the words where they are and move two pointers instead. The write pointer says where the next word goes; the read pointer says where the front is.",
+                "Both pointers count up and wrap around from 3 to 0, chasing each other round the four registers like hands on a clock.",
+            ],
+            [
+                "Two COUNT2s are the pointers: one counts pushes, the other pops.",
+                "DEC2 with the write pointer as address and PUSH as enable picks the register that stores D.",
+                "Three MUX4s with the read pointer's bits pick FRONT, just like reading RAM.",
+            ],
+            [
+                Q("Push 4, push 9, pop. What's at the front?", ["4", "9", "0"], 1,
+                    "4 came in first, so it left first."),
+                Q("What does a pop change?", ["Every register", "Only the read pointer", "The write pointer"], 1,
+                    "The words stay where they are; only the front moves on."),
+            ]),
+
+        ["st-cache"] = new("Remembering what you used",
+            [
+                "Big memories are slow, and programs tend to use the same addresses over and over. So chips keep a small, fast cache that remembers recently used addresses and their words.",
+                "Before a read, the cache checks: do I have this address? If yes, that's a hit and the slow memory isn't needed. The check compares the address with the one stored, bit by bit.",
+                "A cache also needs to know whether it holds anything at all. That's the valid bit: it starts at 0 and goes to 1 the first time something is stored.",
+            ],
+            [
+                "A REG4 stores A on FILL. A HOLD with its D wired to HIGH stores 1 on FILL: that's the valid bit.",
+                "Two 4-bit numbers are equal when every pair of bits is equal: XNOR each pair, then AND the four results.",
+                "HIT = equal AND valid.",
+            ],
+            [
+                Q("The cache was filled with address 5. Now A = 5. Is it a hit?", ["Yes", "No"], 0,
+                    "The stored address matches, and the valid bit is set."),
+                Q("Nothing was ever stored and A = 0. Why is it not a hit?", ["The valid bit is still 0", "0 can't be cached", "The tag is wrong"], 0,
+                    "The tag register reads 0 too, so only the valid bit tells them apart."),
+            ],
+            Reference: "XNOR"),
     };
 }

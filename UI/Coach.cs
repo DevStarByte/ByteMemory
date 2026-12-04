@@ -36,15 +36,16 @@ public static class Coaching
             new(Loc.T("Wire A and B into the NAND, the NAND into the NOT, and the NOT into OUT."), s => s.OutWired),
             new(Loc.T("Run tests when you're ready."), s => s.TestsStarted),
         ],
-        "m-delay" =>
+        "l-sr" =>
         [
-            new(Loc.T("New part: REG, a 1-bit memory. Place one from the parts bar."), s => s.Has("REG") || s.Has("CLK")),
-            new(Loc.T("Wire IN to the REG's d input, and its q output to OUT."),
-                s => s.OutWired && (s.Has("CLK") || s.Circuit.Nodes.Any(n => n.Type == "REG" && s.InputWired(n, 0)))),
-            new(Loc.T("Use the clock controls on the board: flip IN, then press Step. OUT catches up one tick later."), s => s.Ticks >= 2),
+            new(Loc.T("Wires may loop on this board. Place two NOR gates."), s => s.Circuit.Nodes.Count(n => n.Type == "NOR") >= 2),
+            new(Loc.T("Wire R into one NOR and S into the other. Then wire each NOR's output into the other NOR's free input."),
+                s => s.Circuit.Nodes.Where(n => n.Type == "NOR").Count(n => s.InputWired(n, 0) && s.InputWired(n, 1)) >= 2),
+            new(Loc.T("Wire the output of the NOR that R goes into to Q."), s => s.OutWired),
+            new(Loc.T("Flip S on and off again: Q stays on. Then flip R."), s => s.Toggles >= 3),
             new(Loc.T("Run tests. The timing diagram on the right shows every tick."), s => s.TestsStarted),
         ],
-        "fridge-door" =>
+        "parity-check" or "mem-map" or "write-protect" =>
         [
             new(Loc.T("Your first contract. The client's brief is on the right. Build what it asks for."), s => s.Circuit.Wires.Count > 0),
             new(Loc.T("An input can be wired straight to an output when the logic is that simple."), s => s.OutWired),

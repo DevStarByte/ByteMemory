@@ -47,10 +47,10 @@ public static class Blueprints
     /// </summary>
     static Blueprint FlipFlop()
     {
-        var delay = Library.Levels.First(l => l.Id == "m-delay");
+        var delay = Library.Levels.First(l => l.Id == "l-flipflop");
         var level = new Level
         {
-            Id = "inside:REG", Kind = LevelKind.Lesson, Chapter = "Memory", Title = "REG",
+            Id = "inside:REG", Kind = LevelKind.Lesson, Chapter = "Latches", Title = "REG",
             Inputs = ["D"], Outputs = ["Q"], Sequence = delay.Sequence,
             Description = "",
         };

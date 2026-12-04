@@ -93,9 +93,6 @@ static partial class De_
         ["New part: NOT. A NAND followed by a NOT gives you AND. Place one of each."] = "Neues Bauteil: NOT. Ein NAND mit einem NOT dahinter ergibt AND. Platziere je eins.",
         ["Wire A and B into the NAND, the NAND into the NOT, and the NOT into OUT."] = "Verbinde A und B mit dem NAND, das NAND mit dem NOT und das NOT mit OUT.",
         ["Run tests when you're ready."] = "Starte die Tests, wenn du bereit bist.",
-        ["New part: REG, a 1-bit memory. Place one from the parts bar."] = "Neues Bauteil: REG, ein 1-Bit-Speicher. Platziere eins aus der Bauteilleiste.",
-        ["Wire IN to the REG's d input, and its q output to OUT."] = "Verbinde IN mit dem Eingang d des REG und seinen Ausgang q mit OUT.",
-        ["Use the clock controls on the board: flip IN, then press Step. OUT catches up one tick later."] = "Nutze die Taktsteuerung auf der Platine: Schalte IN um und drück dann „Schritt“. OUT zieht einen Takt später nach.",
         ["Run tests. The timing diagram on the right shows every tick."] = "Starte die Tests. Das Zeitdiagramm rechts zeigt jeden Takt.",
         ["Your first contract. The client's brief is on the right. Build what it asks for."] = "Dein erster Auftrag. Das Briefing des Kunden steht rechts. Bau, was verlangt wird.",
         ["An input can be wired straight to an output when the logic is that simple."] = "Ein Eingang darf direkt mit einem Ausgang verbunden werden, wenn die Logik so einfach ist.",
@@ -140,5 +137,26 @@ static partial class De_
         ["Production run"] = "Serienstart",
         ["Finish every job for Bitsy Robotics."] = "Erledige jeden Auftrag für Bitsy Robotics.",
         ["Deliver a contract with parts costing at most a tenth of its fee."] = "Liefere einen Auftrag, dessen Bauteile höchstens ein Zehntel des Honorars kosten.",
+
+        // ---------- ByteMemory: achievements, coach and editor ----------
+        ["Flip-flopper"] = "Flipflopper",
+        ["Finish the Latches chapter."] = "Schließe das Kapitel „Latches“ ab.",
+        ["Random access"] = "Wahlfreier Zugriff",
+        ["Finish the Addresses chapter and build your own RAM."] = "Schließe das Kapitel „Adressen“ ab und baue dein eigenes RAM.",
+        ["Well organised"] = "Gut sortiert",
+        ["Finish the Structures chapter."] = "Schließe das Kapitel „Strukturen“ ab.",
+        ["In production"] = "In Serie",
+        ["Deliver the cache module for Cellar Memory."] = "Liefere das Cache-Modul für Cellar Memory ab.",
+        ["Mass storage"] = "Massenspeicher",
+        ["Save a custom chip with more than 6 bits of memory inside."] = "Speichere einen eigenen Chip mit mehr als 6 Bit Speicher darin.",
+        ["Finish the {0} chapter first."] = "Schließ zuerst das Kapitel „{0}“ ab.",
+        ["Double-click a ROM"] = "Doppelklick auf ROM",
+        ["Type its contents: one hex digit per address"] = "Inhalt eintippen: eine Hex-Ziffer pro Adresse",
+        ["16 hex digits, address 0 first"] = "16 Hex-Ziffern, Adresse 0 zuerst",
+        ["Wires may loop on this board. Place two NOR gates."] = "Auf dieser Platine dürfen Leitungen Schleifen bilden. Setz zwei NOR-Gatter.",
+        ["Wire R into one NOR and S into the other. Then wire each NOR's output into the other NOR's free input."] =
+            "Verbinde R mit einem NOR und S mit dem anderen. Dann verbinde den Ausgang jedes NOR mit dem freien Eingang des anderen.",
+        ["Wire the output of the NOR that R goes into to Q."] = "Verbinde den Ausgang des NOR, in das R geht, mit Q.",
+        ["Flip S on and off again: Q stays on. Then flip R."] = "Schalte S ein und wieder aus: Q bleibt an. Dann schalte R.",
     };
 }

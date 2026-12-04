@@ -80,6 +80,15 @@ public static class Symbols
             case "EQ3":
                 Block(ctx, b, pen, fill, "=");
                 break;
+            case "DEC2":
+                Block(ctx, b, pen, fill, "DEC");
+                break;
+            case "RAM16x4":
+                Block(ctx, b, pen, fill, "RAM");
+                break;
+            case Library.Rom:
+                Block(ctx, b, pen, fill, "ROM");
+                break;
             case "HIGH":
                 Block(ctx, b, pen, fill, "1");
                 break;
@@ -92,7 +101,7 @@ public static class Symbols
             case "CLK":
                 ClockSource(ctx, b, pen, fill);
                 break;
-            case "MUX":
+            case "MUX" or "MUX4":
                 ctx.DrawGeometry(fill, pen, Mux(b));
                 break;
             default:
@@ -269,8 +278,11 @@ public static class Symbols
     static void Block(DrawingContext ctx, Rect b, IPen pen, IBrush? fill, string mark)
     {
         ctx.DrawRectangle(fill, pen, b);
-        var t = new FormattedText(mark, CultureInfo.InvariantCulture, FlowDirection.LeftToRight,
-            new Typeface(Tokens.Display, FontStyle.Normal, FontWeight.Bold), b.Height * 0.55, pen.Brush);
+        var face = new Typeface(Tokens.Display, FontStyle.Normal, FontWeight.Bold);
+        var t = new FormattedText(mark, CultureInfo.InvariantCulture, FlowDirection.LeftToRight, face, b.Height * 0.55, pen.Brush);
+        // Longer marks shrink to fit inside the box (as in ByteCPU).
+        if (t.Width > b.Width - 6)
+            t = new FormattedText(mark, CultureInfo.InvariantCulture, FlowDirection.LeftToRight, face, b.Height * 0.55 * (b.Width - 6) / t.Width, pen.Brush);
         ctx.DrawText(t, new Point(b.Center.X - t.Width / 2, b.Center.Y - t.Height / 2));
     }
 

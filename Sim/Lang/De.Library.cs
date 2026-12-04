@@ -7,8 +7,6 @@ static partial class De_
         // ---------- Chapter names (Level.Chapter; compare in English, show via Loc.T) ----------
         ["Basics"] = "Grundlagen",
         ["Memory"] = "Speicher",
-        ["Memory (after the basics)"] = "Speicher (nach den Grundlagen)",
-        ["{0} (after the basics)"] = "{0} (nach den Grundlagen)",
 
         // ---------- Chip summaries ----------
         ["Y is 0 only when A and B are both 1, otherwise 1. \"Not AND\": every other gate can be built from NANDs."] =
@@ -47,61 +45,12 @@ static partial class De_
             "Das Taktsignal: 0, während sich die Logik einschwingt, dann bei jedem Takt ein kurzer 1-Impuls. Damit können NAND-Gatter, die in Schleifen verschaltet sind, sich etwas merken – genau wie ein REG.",
 
         // ---------- Level titles ----------
-        ["Delay line"] = "Verzögerungsleitung",
-        ["Fridge door module"] = "Kühlschranktür-Modul",
-        ["Espresso interlock"] = "Espresso-Verriegelung",
-        ["Compressor control"] = "Kompressorsteuerung",
-        ["Garage door safety"] = "Garagentor-Sicherung",
-        ["Keypad lock"] = "Tastenschloss",
-        ["Floor arrival"] = "Stockwerk erreicht",
-        ["Ice dispenser"] = "Eisspender",
-        ["Coin counter"] = "Münzzähler",
-        ["Pedestrian crossing"] = "Fußgängerampel",
-        ["Seatbelt chime"] = "Gurtwarner",
-        ["Three-way stair light"] = "Treppenhaus-Kreuzschaltung",
-        ["Smart doorbell"] = "Smarte Türklingel",
-        ["Garden sprinkler"] = "Rasensprenger",
-        ["Washer door lock"] = "Waschmaschinen-Türsperre",
-        ["Microwave interlock"] = "Mikrowellen-Verriegelung",
-        ["Battery charger"] = "Akku-Ladegerät",
-        ["Return-to-home"] = "Rückkehr nach Hause",
-        ["Pool gate alarm"] = "Pooltor-Alarm",
-        ["Triple-redundant sensor"] = "Dreifach redundanter Sensor",
-        ["Parity bit"] = "Paritätsbit",
-        ["Sign segment decoder"] = "Schilder-Decoder",
-        ["Greenhouse climate"] = "Gewächshausklima",
-        ["4-way data selector"] = "4-fach-Datenwähler",
-        ["Score adder"] = "Punkte-Addierer",
-        ["Two-person vault"] = "Vier-Augen-Tresor",
-        ["Press detector"] = "Tastendruck-Erkennung",
-        ["Turn signal"] = "Blinker",
-        ["Metro turnstile"] = "U-Bahn-Drehkreuz",
-        ["Traffic light cycle"] = "Ampelzyklus",
-        ["Coin credit"] = "Münzguthaben",
         ["Sandbox"] = "Sandbox",
 
         // ---------- Contract contacts (names stay, roles translated) ----------
-        ["Mara Lind, product lead"] = "Mara Lind, Produktleitung",
-        ["Teo Vance, hardware"] = "Teo Vance, Hardware",
-        ["Ruth Okafor, safety engineer"] = "Ruth Okafor, Sicherheitsingenieurin",
-        ["Ines Duarte, field ops"] = "Ines Duarte, Außendienst",
-        ["Jun Park, controls"] = "Jun Park, Steuerungstechnik",
         ["Sal Moreno, owner"] = "Sal Moreno, Inhaber",
-        ["Dana Wiik, traffic systems"] = "Dana Wiik, Verkehrstechnik",
-        ["Ola Brandt, cabin electronics"] = "Ola Brandt, Innenraumelektronik",
-        ["Pia Romero, installer"] = "Pia Romero, Elektroinstallation",
         ["Eli Hart, firmware"] = "Eli Hart, Firmware",
-        ["Noor Aziz, irrigation"] = "Noor Aziz, Bewässerung",
-        ["Lena Voss, appliance safety"] = "Lena Voss, Gerätesicherheit",
-        ["Omar Said, product safety"] = "Omar Said, Produktsicherheit",
-        ["Tariq Lund, power systems"] = "Tariq Lund, Energietechnik",
-        ["Mei Tan, flight software"] = "Mei Tan, Flugsoftware",
-        ["Ivo Petrov, safety"] = "Ivo Petrov, Sicherheit",
-        ["Freya Holm, avionics"] = "Freya Holm, Avionik",
-        ["Sana Iqbal, protocols"] = "Sana Iqbal, Protokolle",
-        ["Rafael Cruz, LED signs"] = "Rafael Cruz, LED-Schilder",
         ["Bea Lindqvist, cabinet hardware"] = "Bea Lindqvist, Gehäuse-Hardware",
-        ["Victor Hale, security"] = "Victor Hale, Sicherheitsdienst",
 
         // ---------- Lesson descriptions ----------
         ["Every chip starts with a single gate. A NAND outputs 0 only when both of its inputs are 1.\n\nBuild a NOT: OUT must always be the opposite of A. The coach on the board will walk you through it."] =
@@ -126,8 +75,6 @@ static partial class De_
             "Addiere zwei 2-Bit-Zahlen (0 bis 3). A0 und B0 sind die niedrigen Bits. Das Ergebnis S2 S1 S0 geht bis 6.",
         ["EQ is 1 when the 3-bit numbers A and B are equal.\n\nTwo bits are equal when they are NOT different. Finish this and the contract board opens."] =
             "EQ ist 1, wenn die 3-Bit-Zahlen A und B gleich sind.\n\nZwei Bits sind gleich, wenn sie NICHT verschieden sind. Schließ diese Lektion ab, und die Auftragstafel öffnet sich.",
-        ["Until now every circuit answered instantly. Real chips also remember.\n\nThis board runs on a clock. On every tick the logic settles, then each REG stores what's on its D input and shows it on Q until the next tick.\n\nMake OUT show what IN was one tick ago.\n\nFeeling brave? Skip the REG: the CLK part hands you the clock signal, and NAND gates wired in loops can hold a bit. Two latches in a row, one open while CLK is 0 and one while it is 1, make a flip-flop."] =
-            "Bisher hat jede Schaltung sofort geantwortet. Echte Chips können sich aber auch etwas merken.\n\nDiese Platine läuft mit einem Takt. Bei jedem Takt schwingt sich die Logik ein, dann speichert jedes REG, was an seinem Eingang D anliegt, und zeigt es bis zum nächsten Takt an Q.\n\nSorge dafür, dass OUT zeigt, was IN einen Takt zuvor war.\n\nMutig? Lass das REG weg: Das Bauteil CLK liefert dir das Taktsignal, und NAND-Gatter, die in Schleifen verschaltet sind, können ein Bit halten. Zwei Latches hintereinander, eines offen, solange CLK 0 ist, und eines, solange es 1 ist, ergeben ein Flipflop.",
         ["Q starts at 0. On every tick where T is 1, Q flips for the next tick. When T is 0 it keeps its value.\n\nHint: feed the REG's own output back into it, through a gate that flips it only when T is 1."] =
             "Q startet bei 0. Bei jedem Takt, in dem T 1 ist, kippt Q für den nächsten Takt. Ist T 0, behält Q seinen Wert.\n\nTipp: Führe den Ausgang des REG auf seinen eigenen Eingang zurück, über ein Gatter, das den Wert nur umkehrt, wenn T 1 ist.",
         ["A register that only listens when told to.\n\nOn a tick where LOAD is 1, store D. Otherwise keep the old value. Q shows what's stored.\n\nHint: a selector can choose between the old value and the new one."] =
@@ -135,106 +82,163 @@ static partial class De_
         ["Count clock ticks. Q1 Q0 is a 2-bit number that goes up by one on every tick where EN is 1, wrapping from 3 back to 0.\n\nHint: two REGs hold the count. Adding 1 is a job for a half adder."] =
             "Zähle Takte. Q1 Q0 ist eine 2-Bit-Zahl, die bei jedem Takt, in dem EN 1 ist, um eins steigt und von 3 wieder auf 0 springt.\n\nTipp: Zwei REGs halten den Zählerstand. 1 addieren ist ein Job für einen Halbaddierer.",
 
-        // ---------- Contract descriptions ----------
-        ["Our new smart fridge needs its door logic.\n\nWhen the DOOR is open (1), the LIGHT comes on. TIMER goes to 1 once the door has been open for 30 seconds: if the door is open and the timer has run out, sound the ALARM. Owners can silence the alarm with the MUTE button."] =
-            "Unser neuer smarter Kühlschrank braucht seine Türlogik.\n\nWenn die Tür offen ist (DOOR = 1), geht das Licht an (LIGHT). TIMER wird 1, sobald die Tür 30 Sekunden offen steht: Ist die Tür offen und der Timer abgelaufen, löse den Alarm aus (ALARM). Mit der Stummtaste (MUTE) lässt sich der Alarm abschalten.",
-        ["Customers keep brewing onto the drip tray.\n\nOnly BREW when there is WATER, there are BEANS, a CUP is in place and the BUTTON is pressed. Light the REFILL lamp whenever the water or the beans run out. If someone presses the BUTTON without a CUP, light the NO_CUP lamp so they know why nothing happens."] =
-            "Unsere Kunden brühen ständig direkt auf die Abtropfschale.\n\nBrühe nur (BREW), wenn Wasser da ist (WATER), Bohnen da sind (BEANS), eine Tasse steht (CUP) und die Taste gedrückt ist (BUTTON). Lass die Nachfüll-Lampe (REFILL) leuchten, sobald Wasser oder Bohnen ausgehen. Drückt jemand die Taste ohne Tasse, leuchtet die Lampe NO_CUP, damit klar ist, warum nichts passiert.",
-        ["The door module was perfect. Now the cooling.\n\nRun the compressor (COOL) when the temperature is too high (TEMP_HI), but never during a DEFROST cycle. The FAN runs whenever the compressor does, and also while the DOOR is open so cold air keeps circulating, except during a defrost, when it would blow warm air onto the food."] =
-            "Das Türmodul war perfekt. Jetzt die Kühlung.\n\nLass den Kompressor laufen (COOL), wenn die Temperatur zu hoch ist (TEMP_HI), aber nie während eines Abtauzyklus (DEFROST). Der Lüfter (FAN) läuft immer, wenn der Kompressor läuft, und auch, solange die Tür offen ist (DOOR), damit die kalte Luft weiter zirkuliert, außer beim Abtauen, denn dann würde er warme Luft auf die Lebensmittel blasen.",
-        ["Safety first. The door has two buttons and a light beam that reports BLOCKED when something is under it.\n\nDrive the motor UP when OPEN is pressed, or when CLOSE is pressed but the path is blocked (back off!). Drive it DOWN only when CLOSE is pressed, nothing is blocking, and OPEN is not pressed."] =
-            "Sicherheit geht vor. Das Tor hat zwei Tasten und eine Lichtschranke, die BLOCKED meldet, wenn etwas darunter ist.\n\nFahre den Motor hoch (UP), wenn OPEN gedrückt ist oder wenn CLOSE gedrückt ist, der Weg aber blockiert ist (zurück!). Fahre ihn nur runter (DOWN), wenn CLOSE gedrückt ist, nichts im Weg ist und OPEN nicht gedrückt ist.",
-        ["Our warehouse keypad sends a 3-bit code on K0 (low bit) to K2. The secret code is 5, which is 101 in binary.\n\nUNLOCK when the code is exactly 5. If the system is ARMED and the code is wrong, raise the ALARM."] =
-            "Das Tastenfeld unseres Lagers sendet einen 3-Bit-Code auf K0 (niedriges Bit) bis K2. Der Geheimcode ist 5, also 101 im Binärsystem.\n\nEntriegle (UNLOCK), wenn der Code genau 5 ist. Ist die Anlage scharf geschaltet (ARMED) und der Code falsch, löse den Alarm aus (ALARM).",
-        ["Our lifts serve 8 floors. The car reports its current floor on CUR (3 bits, CUR0 is the low bit) and the passenger's destination on DST.\n\nSignal STOP when the car has arrived at the destination floor."] =
-            "Unsere Aufzüge fahren 8 Stockwerke an. Die Kabine meldet ihr aktuelles Stockwerk auf CUR (3 Bits, CUR0 ist das niedrige Bit) und das Ziel des Fahrgasts auf DST.\n\nMelde STOP, wenn die Kabine das Zielstockwerk erreicht hat.",
-        ["Premium models dispense two kinds of ice.\n\nMODE picks the type: 0 means cubed, 1 means crushed. Open the CHUTE when the selected type is requested (CUBED or CRUSHED), unless the child LOCK is on."] =
-            "Unsere Premium-Modelle geben zwei Sorten Eis aus.\n\nMODE wählt die Sorte: 0 heißt Würfel, 1 heißt Crushed Ice. Öffne den Schacht (CHUTE), wenn die gewählte Sorte angefordert wird (CUBED oder CRUSHED), außer die Kindersicherung (LOCK) ist an.",
-        ["Our machines take coins in two slots. Each slot reports how many coins it holds, 0 to 3, as a 2-bit number (A1 A0 and B1 B0).\n\nShow the TOTAL on T2 T1 T0 and VEND once the total reaches 3 coins, the price of a snack."] =
-            "Unsere Automaten nehmen Münzen in zwei Schlitzen an. Jeder Schlitz meldet als 2-Bit-Zahl, wie viele Münzen er enthält, 0 bis 3 (A1 A0 und B1 B0).\n\nZeige die Gesamtzahl auf T2 T1 T0 an und gib aus (VEND), sobald die Summe 3 Münzen erreicht – der Preis eines Snacks.",
-        ["A crossing for a busy street.\n\nPedestrians get WALK_GO when someone pressed WALK, except at NIGHT (the crossing is closed) and whenever an emergency SIREN is near. Cars get CAR_GO whenever pedestrians don't, except during a siren: then every light shows ALL_RED."] =
-            "Eine Fußgängerampel für eine belebte Straße.\n\nFußgänger bekommen WALK_GO, wenn jemand WALK gedrückt hat – außer nachts (NIGHT, dann ist der Übergang geschlossen) und immer dann, wenn eine Einsatzsirene (SIREN) in der Nähe ist. Autos bekommen CAR_GO, wann immer die Fußgänger es nicht bekommen, außer bei einer Sirene: Dann zeigen alle Ampeln ALL_RED.",
-        ["Every car needs one.\n\nSound the CHIME when the IGNITION is on and someone is in the SEAT, but their BELT isn't buckled. With the ignition on, it also chimes while a DOOR is open."] =
-            "Jedes Auto braucht einen.\n\nLass den Warnton (CHIME) ertönen, wenn die Zündung an ist (IGNITION) und jemand auf dem Sitz sitzt (SEAT), aber nicht angeschnallt ist (BELT). Bei eingeschalteter Zündung ertönt er außerdem, solange eine Tür offen ist (DOOR).",
-        ["A light switch at the bottom of the stairs, one on the landing and one at the top. Flipping any one of them must toggle the LIGHT.\n\nThe house also has a MASTER off switch: when it's on, the light stays off whatever the stair switches say."] =
-            "Ein Lichtschalter unten an der Treppe, einer auf dem Absatz und einer oben. Jeder von ihnen muss das Licht (LIGHT) umschalten.\n\nDas Haus hat außerdem einen Hauptschalter (MASTER): Ist er an, bleibt das Licht aus, egal was die Treppenschalter sagen.",
-        ["Our doorbell does three things.\n\nCHIME when the button is PRESSed. Turn the CAMERA on when the button is pressed or there is MOTION on the porch. Switch the porch LAMP on for motion or a press, but only at NIGHT."] =
-            "Unsere Türklingel kann drei Dinge.\n\nKlingle (CHIME), wenn der Knopf gedrückt wird (PRESS). Schalte die Kamera (CAMERA) ein, wenn der Knopf gedrückt wird oder sich vor der Tür etwas bewegt (MOTION). Schalte bei Bewegung oder Klingeln die Außenlampe (LAMP) ein, aber nur nachts (NIGHT).",
-        ["Water the lawn only when it needs it.\n\nOpen the valve (WATER) when the soil is DRY, it isn't RAINing, and it isn't DAYtime (watering at night wastes less). The gardener can also turn it on by hand with MANUAL, but never while it's raining."] =
-            "Bewässere den Rasen nur, wenn er es braucht.\n\nÖffne das Ventil (WATER), wenn der Boden trocken ist (DRY), es nicht regnet (RAIN) und es nicht Tag ist (DAY) – nachts zu gießen verschwendet weniger. Mit MANUAL kann der Gärtner es auch von Hand einschalten, aber nie, solange es regnet.",
-        ["Nobody wants a flooded laundry room.\n\nKeep the door LOCKED while the drum is RUNNING or there is still WATER inside. When the HANDLE is pulled and the door isn't locked, OPEN it."] =
-            "Niemand will eine überflutete Waschküche.\n\nHalte die Tür verriegelt (LOCKED), solange die Trommel läuft (RUNNING) oder noch Wasser drin ist (WATER). Wird am Griff gezogen (HANDLE) und die Tür ist nicht verriegelt, öffne sie (OPEN).",
-        ["The magnetron must never run with the door open.\n\nHEAT only when the door is SHUT, START was pressed and there is TIME_LEFT on the timer. The inside LAMP is on while the door is open, and while heating."] =
-            "Das Magnetron darf niemals bei offener Tür laufen.\n\nHeize nur (HEAT), wenn die Tür geschlossen ist (SHUT), START gedrückt wurde und noch Zeit auf dem Timer ist (TIME_LEFT). Die Innenlampe (LAMP) ist an, solange die Tür offen ist, und während geheizt wird.",
-        ["A charger for our power banks.\n\nCHARGE while PLUGGED in, unless the battery is already FULL or running HOT. Light the GREEN lamp when it's plugged in and full. Light the RED lamp whenever it's too hot."] =
-            "Ein Ladegerät für unsere Powerbanks.\n\nLade (CHARGE), solange eingesteckt (PLUGGED), außer der Akku ist schon voll (FULL) oder wird zu heiß (HOT). Lass die grüne Lampe (GREEN) leuchten, wenn eingesteckt und voll. Lass die rote Lampe (RED) leuchten, wann immer es zu heiß ist.",
-        ["Our drones keep flying away.\n\nFly home (RETURN) when the battery is low (BATT_LOW) or the controller signal is lost (NO_SIG), unless the pilot has taken MANUAL control. BEEP whenever the battery is low."] =
-            "Unsere Drohnen fliegen ständig davon.\n\nFliege nach Hause (RETURN), wenn der Akku schwach ist (BATT_LOW) oder das Signal der Fernsteuerung verloren geht (NO_SIG), außer der Pilot hat die manuelle Steuerung übernommen (MANUAL). Piepe (BEEP), wann immer der Akku schwach ist.",
-        ["Kids and pools don't mix.\n\nSound the ALARM when the pool GATE opens and no ADULT is nearby. At NIGHT the alarm sounds for any open gate, adult or not."] =
-            "Kinder und Pools passen nicht zusammen.\n\nLöse den Alarm aus (ALARM), wenn das Pooltor aufgeht (GATE) und kein Erwachsener in der Nähe ist (ADULT). Nachts (NIGHT) ertönt der Alarm bei jedem offenen Tor, ob mit Erwachsenem oder ohne.",
-        ["Aircraft carry three copies of every critical sensor.\n\nVOTE is whatever at least two of A, B and C agree on. Raise FAULT when the three sensors don't all agree.\n\nHint: count the ones. You have a chip that counts three bits."] =
-            "Flugzeuge haben jeden kritischen Sensor dreifach an Bord.\n\nVOTE ist der Wert, bei dem mindestens zwei von A, B und C übereinstimmen. Melde FAULT, wenn die drei Sensoren nicht alle übereinstimmen.\n\nTipp: Zähle die Einsen. Du hast einen Chip, der drei Bits zusammenzählt.",
-        ["We add a check bit to every packet so we can spot flipped bits.\n\nPARITY must be 1 when an odd number of D0 to D3 are 1, so the total count of ones (data plus parity) is always even."] =
-            "Wir hängen an jedes Paket ein Prüfbit an, damit wir gekippte Bits erkennen.\n\nPARITY muss 1 sein, wenn eine ungerade Anzahl von D0 bis D3 auf 1 steht, damit die Gesamtzahl der Einsen (Daten plus Parität) immer gerade ist.",
-        ["Our shop sign has four lamps. The controller sends a lamp number on S1 S0 (0 to 3).\n\nLight exactly that lamp (L0 to L3) while the sign is ENabled, and none of them when it isn't."] =
-            "Unser Ladenschild hat vier Lampen. Die Steuerung sendet eine Lampennummer auf S1 S0 (0 bis 3).\n\nLass genau diese Lampe (L0 bis L3) leuchten, solange das Schild aktiviert ist (EN), und keine, wenn nicht.",
-        ["The sprinklers worked out. Now the greenhouse.\n\nThe thermometer reports a temperature level from 0 (cold) to 3 (hot) on T1 T0. Open the VENT at level 2 or above, but never in strong WIND. Run the HEATER at level 0."] =
-            "Die Rasensprenger haben funktioniert. Jetzt das Gewächshaus.\n\nDas Thermometer meldet eine Temperaturstufe von 0 (kalt) bis 3 (heiß) auf T1 T0. Öffne die Lüftungsklappe (VENT) ab Stufe 2, aber nie bei starkem Wind (WIND). Lass die Heizung (HEATER) bei Stufe 0 laufen.",
-        ["Our router picks one of four data lines.\n\nSEL1 SEL0 is a line number from 0 to 3. Pass that data line (D0 to D3) through to OUT."] =
-            "Unser Router wählt eine von vier Datenleitungen.\n\nSEL1 SEL0 ist eine Leitungsnummer von 0 bis 3. Leite diese Datenleitung (D0 bis D3) an OUT durch.",
-        ["Our score counter is built from 2-bit slices chained together.\n\nAdd A (A1 A0) and B (B1 B0) plus the carry coming in from the slice below (CIN). Output the 2-bit sum on S1 S0 and the carry out to the next slice on COUT."] =
-            "Unser Punktezähler besteht aus hintereinandergeschalteten 2-Bit-Scheiben.\n\nAddiere A (A1 A0) und B (B1 B0) plus den Übertrag aus der Scheibe darunter (CIN). Gib die 2-Bit-Summe auf S1 S0 aus und den Übertrag zur nächsten Scheibe auf COUT.",
-        ["Our vault needs two managers turning their keys at the same time.\n\nOPEN only when KEY_A and KEY_B are both turned and the TIMELOCK isn't active. If anyone turns a key while the time lock is active, send an ALERT to the security desk."] =
-            "Unser Tresor braucht zwei Manager, die gleichzeitig ihre Schlüssel drehen.\n\nÖffne (OPEN) nur, wenn KEY_A und KEY_B beide gedreht sind und das Zeitschloss (TIMELOCK) nicht aktiv ist. Dreht jemand einen Schlüssel, während das Zeitschloss aktiv ist, schicke einen Alarm (ALERT) an den Sicherheitsdienst.",
-        ["Holding the doorbell button rings it over and over. We only want one ring per press.\n\nSend a PULSE on the tick the button goes from released to PRESSed, and only on that tick."] =
-            "Wer den Klingelknopf gedrückt hält, lässt es immer wieder klingeln. Wir wollen nur ein Klingeln pro Druck.\n\nSende einen Impuls (PULSE) in dem Takt, in dem der Knopf von losgelassen zu gedrückt (PRESS) wechselt, und nur in diesem Takt.",
-        ["The seatbelt chime was spot on. Now the indicator.\n\nWhile the TURN stalk is on, the LAMP blinks: on one tick, off the next, starting with off. When the stalk goes back, the lamp turns off and the next blink starts from off again."] =
-            "Der Gurtwarner war ein Volltreffer. Jetzt der Blinker.\n\nSolange der Blinkerhebel an ist (TURN), blinkt die Lampe (LAMP): einen Takt an, den nächsten aus, beginnend mit aus. Geht der Hebel zurück, geht die Lampe aus, und das nächste Blinken beginnt wieder mit aus.",
-        ["The classic.\n\nThe turnstile starts locked. A COIN unlocks it (OPEN from the next tick). Pushing through (PUSH) while it's open locks it again. Pushing a locked turnstile does nothing, and a coin always wins if both happen at once."] =
-            "Der Klassiker.\n\nDas Drehkreuz startet verriegelt. Eine Münze (COIN) entriegelt es (OPEN ab dem nächsten Takt). Wer hindurchgeht (PUSH), während es offen ist, verriegelt es wieder. Drücken gegen ein verriegeltes Drehkreuz bewirkt nichts, und passiert beides gleichzeitig, gewinnt immer die Münze.",
-        ["A four-phase traffic light: GREEN, then AMBER, then RED, then RED and AMBER together, then back to GREEN.\n\nThe light moves to the next phase on every tick while RUN is on, and stays put while it's off. It starts on GREEN."] =
-            "Eine Ampel mit vier Phasen: Grün (GREEN), dann Gelb (AMBER), dann Rot (RED), dann Rot und Gelb zusammen, dann wieder Grün.\n\nDie Ampel wechselt bei jedem Takt in die nächste Phase, solange RUN an ist, und bleibt stehen, solange es aus ist. Sie startet auf Grün.",
-        ["The coin counter was a hit. The new machines take one coin at a time.\n\nCount the coins as they come in. On the tick the third coin arrives, VEND, and start counting from zero again."] =
-            "Der Münzzähler war ein Erfolg. Die neuen Automaten nehmen eine Münze nach der anderen.\n\nZähle die Münzen, während sie eingeworfen werden. In dem Takt, in dem die dritte Münze ankommt, gib aus (VEND) und fang wieder bei null an zu zählen.",
+        // ---------- Sandbox ----------
         ["Free build with every chip you've unlocked. No tests: click inputs to toggle them and watch the signals flow."] =
             "Freies Bauen mit allen Chips, die du freigeschaltet hast. Keine Tests: Klick auf Eingänge, um sie umzuschalten, und sieh zu, wie die Signale fließen.",
 
-        // ---------- More board jobs ----------
-        ["Bike light"] = "Fahrradlicht",
-        ["Hand dryer"] = "Händetrockner",
-        ["Rotary encoder"] = "Drehgeber",
-        ["Button debouncer"] = "Tasten-Entpreller",
-        ["Finn Ekberg, e-bikes"] = "Finn Ekberg, E-Bikes",
-        ["Kim Sandoval, product design"] = "Kim Sandoval, Produktdesign",
-        ["Hugo Feld, sensors"] = "Hugo Feld, Sensorik",
-        ["Our e-bike lights should look after themselves.\n\nSwitch the LIGHT on when it's DARK and the bike is MOVING. The rider can also force it on with the BUTTON at any time. The REAR light is on whenever the headlight is, and also while the BRAKE is pulled."] =
-            "Unsere E-Bike-Beleuchtung soll sich selbst kümmern.\n\nSchalte das LIGHT ein, wenn es DARK ist und das Rad MOVING, also in Fahrt ist. Mit dem BUTTON kann die fahrende Person es außerdem jederzeit einschalten. Das Rücklicht (REAR) leuchtet, wann immer der Scheinwerfer an ist, und außerdem, solange die BRAKE gezogen ist.",
-        ["A dryer for public washrooms.\n\nRun the FAN while HANDS are under it. The HEATER runs too, except when the element is already too HOT. While the element is too hot, keep the FAN running to cool it down, even with no hands there."] =
-            "Ein Trockner für öffentliche Waschräume.\n\nLass den FAN laufen, solange HANDS darunter sind. Der HEATER läuft mit, außer wenn das Heizelement schon zu HOT ist. Solange es zu heiß ist, läuft der FAN weiter, um es abzukühlen, auch ohne Hände darunter.",
-        ["Our volume knob reports its position as a 3-bit number on B2 B1 B0. When two bits flip at once, the reader sometimes catches one before the other and the volume jumps.\n\nConvert the position to Gray code, where only one bit changes per step: G2 = B2, G1 = B2 XOR B1 and G0 = B1 XOR B0."] =
-            "Unser Lautstärkeregler meldet seine Stellung als 3-Bit-Zahl auf B2 B1 B0. Wenn zwei Bits gleichzeitig kippen, erwischt der Leser manchmal eins vor dem anderen, und die Lautstärke springt.\n\nWandle die Stellung in Gray-Code um, bei dem sich pro Schritt nur ein Bit ändert: G2 = B2, G1 = B2 XOR B1 und G0 = B1 XOR B0.",
-        ["Our flipper buttons chatter: one press flickers on and off for a moment before it settles.\n\nOnly pass a press through when it's real: OUT is 1 on a tick where IN is 1 and was also 1 on the tick before."] =
-            "Unsere Flippertasten prellen: Ein Druck flackert kurz an und aus, bevor er sich beruhigt.\n\nLass einen Druck nur durch, wenn er echt ist: OUT ist in einem Takt 1, in dem IN 1 ist und auch im Takt davor 1 war.",
-
-        // ---------- Bitsy Robotics story ----------
-        ["Bumpers"] = "Stoßfänger",
-        ["Line follower"] = "Linienfolger",
-        ["Battery check"] = "Akkuprüfung",
-        ["Safe distance"] = "Sicherheitsabstand",
-        ["Bump memory"] = "Rempler-Speicher",
-        ["Parcel slots"] = "Paketfächer",
+        // ---------- Story contacts ----------
         ["Juno Reyes, founder"] = "Juno Reyes, Gründerin",
-        ["We're two people in a garage building Bitsy, a little robot that carries parcels around offices. Our prototype keeps driving into walls.\n\nBitsy has a bumper on each side. STOP whenever either one is pressed. If only the left bumper (BUMP_L) hits, TURN_R away from it; if only the right one hits, TURN_L. If both hit, just stop."] =
-            "Wir sind zu zweit in einer Garage und bauen Bitsy, einen kleinen Roboter, der Pakete durch Büros trägt. Unser Prototyp fährt ständig gegen Wände.\n\nBitsy hat auf jeder Seite einen Stoßfänger. STOP, sobald einer davon gedrückt wird. Trifft nur der linke (BUMP_L), dreh mit TURN_R von ihm weg; trifft nur der rechte, TURN_L. Treffen beide, einfach anhalten.",
-        ["No more dents in the walls, thank you! Next, Bitsy should follow the tape lines we stuck on the office floor.\n\nThree sensors look down: SEN_L, SEN_C and SEN_R are 1 when they see the line. Run the left motor (MOTOR_L) when the centre or right sensor sees it, and the right motor (MOTOR_R) when the centre or left one does. That steers Bitsy back onto the line. If no sensor sees it, Bitsy is LOST."] =
-            "Keine Dellen mehr in den Wänden, danke! Als Nächstes soll Bitsy den Klebebandlinien folgen, die wir auf den Büroboden geklebt haben.\n\nDrei Sensoren schauen nach unten: SEN_L, SEN_C und SEN_R sind 1, wenn sie die Linie sehen. Lass den linken Motor (MOTOR_L) laufen, wenn der mittlere oder rechte Sensor sie sieht, und den rechten Motor (MOTOR_R), wenn der mittlere oder linke sie sieht. So lenkt Bitsy zurück auf die Linie. Sieht kein Sensor sie, ist Bitsy LOST.",
-        ["We showed Bitsy to our first real customer, and it ran out of power halfway across their office. Embarrassing.\n\nThe battery reports its level from 0 (empty) to 3 (full) on B1 B0. At level 1 or below, GO_HOME unless Bitsy is already DOCKED. While docked, CHARGE until the level reaches 3. Light the LOW lamp at level 0."] =
-            "Wir haben Bitsy unserem ersten echten Kunden gezeigt, und mitten im Büro ging ihm der Strom aus. Peinlich.\n\nDer Akku meldet seinen Stand von 0 (leer) bis 3 (voll) auf B1 B0. Bei Stand 1 oder weniger: GO_HOME, außer Bitsy ist schon DOCKED. In der Ladestation: CHARGE, bis der Stand 3 erreicht. Bei Stand 0 leuchtet die LOW-Lampe.",
-        ["Good news: we signed our first customer, and Bitsy now drives between real people with real coffee.\n\nThe front sensor reports the distance to whatever is ahead on D1 D0 (0 to 3), and the wheels report the speed on S1 S0 (0 to 3). BRAKE when the distance is less than the speed."] =
-            "Gute Nachrichten: Wir haben unseren ersten Kunden, und Bitsy fährt jetzt zwischen echten Menschen mit echtem Kaffee herum.\n\nDer Frontsensor meldet den Abstand zum nächsten Hindernis auf D1 D0 (0 bis 3), die Räder melden die Geschwindigkeit auf S1 S0 (0 bis 3). BRAKE, wenn der Abstand kleiner ist als die Geschwindigkeit.",
-        ["A customer says Bitsy nudged their desk while nobody was watching. They want to know when it happens.\n\nWhen HIT is 1, turn the WARN lamp on from the next tick and keep it on, even after the bump is over, until someone presses RESET. If both happen on the same tick, RESET wins."] =
-            "Ein Kunde sagt, Bitsy habe seinen Schreibtisch angerempelt, als niemand hingeschaut hat. Er will wissen, wann so etwas passiert.\n\nWenn HIT 1 ist, schalte die WARN-Lampe ab dem nächsten Takt ein und lass sie an, auch wenn der Rempler vorbei ist, bis jemand RESET drückt. Passiert beides im selben Takt, gewinnt RESET.",
-        ["Bitsy is going into production! One last job before the first hundred roll off the line.\n\nBitsy carries up to 3 parcels. Keep count: LOAD adds one and DROP takes one away. The count can't go above 3 or below 0, and if both happen on the same tick it stays the same. Light FULL at 3 parcels and EMPTY at 0. The count starts at 0."] =
-            "Bitsy geht in Serie! Ein letzter Auftrag, bevor die ersten hundert vom Band rollen.\n\nBitsy trägt bis zu 3 Pakete. Zähl mit: LOAD fügt eins hinzu, DROP nimmt eins weg. Der Zähler geht nicht über 3 und nicht unter 0, und passiert beides im selben Takt, bleibt er gleich. Bei 3 Paketen leuchtet FULL, bei 0 EMPTY. Der Zähler startet bei 0.",
+
+        // ---------- ByteMemory: memory chapters, contracts and parts ----------
+        ["Parity check"] = "Paritätsprüfung",
+        ["Amir Nouri, storage"] = "Amir Nouri, Speichersysteme",
+        ["Every word in our memory is stored with a parity bit, so we can tell when a bit has flipped.\n\nWhen the word was written, P was set so that D0 to D3 and P together hold an even number of 1s. Raise ERROR when the word read back has an odd number of 1s."] =
+            "Jedes Wort in unserem Speicher wird mit einem Paritätsbit abgelegt, damit wir merken, wenn ein Bit gekippt ist.\n\nBeim Schreiben wurde P so gesetzt, dass D0 bis D3 und P zusammen eine gerade Anzahl von Einsen enthalten. Melde ERROR, wenn das zurückgelesene Wort eine ungerade Anzahl von Einsen hat.",
+        ["Memory map"] = "Speicherbelegung",
+        ["Lea Fischer, board design"] = "Lea Fischer, Platinendesign",
+        ["Our little computer has 16 addresses, A3 A2 A1 A0, and three chips that share them.\n\nAddresses 0 to 3 belong to the ROM, 4 to 11 to the RAM, and 12 to 15 to the input and output ports. Turn on the chip select (CS) of whichever chip owns the address, and only that one."] =
+            "Unser kleiner Computer hat 16 Adressen, A3 A2 A1 A0, und drei Chips, die sie sich teilen.\n\nDie Adressen 0 bis 3 gehören dem ROM, 4 bis 11 dem RAM und 12 bis 15 den Ein- und Ausgabeports. Schalte die Chipauswahl (CS) des Chips ein, dem die Adresse gehört, und nur die.",
+        ["Write protect"] = "Schreibschutz",
+        ["The top half of our memory (A3 = 1) holds settings that must not be overwritten by accident.\n\nPass a write request WE through to WRITE, except when LOCK is on and the address is in the top half. Then block it and raise DENIED instead."] =
+            "Die obere Hälfte unseres Speichers (A3 = 1) enthält Einstellungen, die nicht versehentlich überschrieben werden dürfen.\n\nLeite eine Schreibanfrage WE an WRITE weiter, außer wenn LOCK an ist und die Adresse in der oberen Hälfte liegt. Dann blockiere sie und melde stattdessen DENIED.",
+        ["Buses"] = "Busse",
+        ["From here on, numbers travel on buses: one thick wire carrying all 4 bits at once. Click a bus input to count it up, Ctrl + click to count down.\n\nSPLIT4 splits a bus into its four wires, B0 (worth 1) to B3 (worth 8). JOIN4 joins four wires into a bus. Both are free.\n\nDouble A: D = A × 2, wrapping past 15, and C is 1 when the doubled number needs a fifth bit.\n\nHint: doubling moves every bit one place up. You need no gates, only wires. A pin with nothing wired to it reads 0."] =
+            "Ab jetzt reisen Zahlen auf Bussen: einer dicken Leitung, die alle 4 Bits auf einmal trägt. Klick auf einen Bus-Eingang, um hochzuzählen, mit Strg + Klick zählst du herunter.\n\nSPLIT4 teilt einen Bus in seine vier Leitungen auf, B0 (zählt 1) bis B3 (zählt 8). JOIN4 bündelt vier Leitungen zu einem Bus. Beide sind kostenlos.\n\nVerdopple A: D = A × 2, über 15 hinaus läuft es herum, und C ist 1, wenn die verdoppelte Zahl ein fünftes Bit braucht.\n\nTipp: Verdoppeln schiebt jedes Bit eine Stelle nach oben. Du brauchst keine Gatter, nur Leitungen. Ein Pin, an dem nichts hängt, liest 0.",
+        ["Registers"] = "Register",
+        ["A register holds a whole number. On a tick where LOAD is 1, store D. Otherwise keep what's there. Q shows the stored number.\n\nHint: it's four of the HOLD you built in the Memory chapter, side by side."] =
+            "Ein Register hält eine ganze Zahl. In einem Takt, in dem LOAD 1 ist, speichere D. Sonst behalte den Wert. Q zeigt die gespeicherte Zahl.\n\nTipp: Das sind vier der HOLDs aus dem Speicher-Kapitel, nebeneinander.",
+        ["A 4-bit switch: O follows A when SEL is 0, and B when SEL is 1."] = "Ein 4-Bit-Schalter: O folgt A, wenn SEL 0 ist, und B, wenn SEL 1 ist.",
+        ["Memory: a 4-bit register. On a tick where LOAD is 1, stores D. Q shows what's stored."] =
+            "Speicher: ein 4-Bit-Register. In einem Takt, in dem LOAD 1 ist, speichert es D. Q zeigt den gespeicherten Wert.",
+        ["SR latch"] = "SR-Latch",
+        ["Every circuit so far forgot everything the moment its inputs changed. On this board, a wire may loop back into its own chain, and a loop can hold a bit.\n\nS (set) turns Q on, R (reset) turns it off, and when both are 0, Q keeps whatever it was. S and R are never 1 together.\n\nHint: two NOR gates, each one's output wired into the other's input."] =
+            "Jede Schaltung bisher hat alles vergessen, sobald sich ihre Eingänge geändert haben. Auf dieser Platine darf eine Leitung in ihre eigene Kette zurückführen, und eine Schleife kann ein Bit halten.\n\nS (setzen) schaltet Q ein, R (rücksetzen) schaltet es aus, und wenn beide 0 sind, behält Q seinen Wert. S und R sind nie gleichzeitig 1.\n\nTipp: zwei NOR-Gatter, der Ausgang von jedem in einen Eingang des anderen.",
+        ["Latches"] = "Latches",
+        ["D latch"] = "D-Latch",
+        ["An SR latch needs two buttons. A D latch takes the bit to store on one wire, D, and an enable, EN.\n\nWhile EN is 1, Q follows D. While EN is 0, Q keeps the last value it had.\n\nHint: build an SR latch, then set it when D and EN are 1 and reset it when D is 0 and EN is 1."] =
+            "Ein SR-Latch braucht zwei Knöpfe. Ein D-Latch bekommt das zu speichernde Bit auf einer Leitung, D, und eine Freigabe, EN.\n\nSolange EN 1 ist, folgt Q dem D. Solange EN 0 ist, behält Q seinen letzten Wert.\n\nTipp: Bau ein SR-Latch und setze es, wenn D und EN 1 sind, und setze es zurück, wenn D 0 und EN 1 ist.",
+        ["Flip-flop"] = "Flipflop",
+        ["This board runs on a clock. On every tick the logic settles and the outputs are read, then the clock pulses. The CLK part shows the clock: 0 while things settle, a short 1 on each tick.\n\nMake Q show what D was one tick ago.\n\nHint: two D latches in a row. The first is open while CLK is 0, the second while CLK is 1, so a bit can only move one step per tick. Finish this and the flip-flop becomes the REG part."] =
+            "Diese Platine läuft mit einem Takt. In jedem Takt kommt die Logik zur Ruhe und die Ausgänge werden gelesen, dann pulsiert der Takt. Das Bauteil CLK zeigt den Takt: 0, solange alles zur Ruhe kommt, und in jedem Takt kurz 1.\n\nQ soll zeigen, was D einen Takt vorher war.\n\nTipp: zwei D-Latches hintereinander. Das erste ist offen, solange CLK 0 ist, das zweite, solange CLK 1 ist, also kann ein Bit pro Takt nur einen Schritt weiter. Schaffst du es, wird das Flipflop zum Bauteil REG.",
+        ["A selector for whole numbers: when SEL is 0, O is A. When SEL is 1, it's B.\n\nMemory is full of choices like this: which register to read, which value to store.\n\nHint: split A and B, use one MUX per bit, all sharing the same SEL, and join the results into O."] =
+            "Ein Wähler für ganze Zahlen: Wenn SEL 0 ist, ist O gleich A. Wenn SEL 1 ist, ist es B.\n\nSpeicher steckt voller solcher Entscheidungen: welches Register gelesen wird, welcher Wert gespeichert wird.\n\nTipp: Teile A und B auf, nimm einen MUX pro Bit, alle mit demselben SEL, und bündle die Ergebnisse zu O.",
+        ["Two registers, R0 and R1, behind one set of pins. SEL picks which one you're talking to.\n\nQ always shows the register SEL picks. On a tick where WE (write enable) is 1, D is stored into that register, and the other one keeps its value. Both start at 0.\n\nHint: two REG4s and a MUX4. Each register's LOAD is WE, but only when SEL points at it."] =
+            "Zwei Register, R0 und R1, hinter einem einzigen Satz Pins. SEL wählt, mit welchem du sprichst.\n\nQ zeigt immer das Register, das SEL wählt. In einem Takt, in dem WE (Schreibfreigabe) 1 ist, wird D in dieses Register gespeichert, und das andere behält seinen Wert. Beide starten bei 0.\n\nTipp: zwei REG4 und ein MUX4. Das LOAD jedes Registers ist WE, aber nur, wenn SEL auf es zeigt.",
+        ["Memory keeps its words at addresses: 0, 1, 2, 3 and so on. To write one word, exactly one of them has to listen.\n\nA decoder turns a 2-bit address A1 A0 into four select lines: the line Y numbered by the address is 1, the others 0. When EN is 0, all four stay 0.\n\nHint: Y3 is A1 AND A0 AND EN. The others need some of the address bits flipped."] =
+            "Speicher legt seine Wörter unter Adressen ab: 0, 1, 2, 3 und so weiter. Um ein Wort zu schreiben, muss genau eines davon zuhören.\n\nEin Decoder macht aus einer 2-Bit-Adresse A1 A0 vier Auswahlleitungen: Die Leitung Y mit der Nummer der Adresse ist 1, die anderen 0. Wenn EN 0 ist, bleiben alle vier 0.\n\nTipp: Y3 ist A1 AND A0 AND EN. Bei den anderen müssen einige Adressbits umgedreht werden.",
+        ["Addresses"] = "Adressen",
+        ["Memory cell"] = "Speicherzelle",
+        ["A memory cell is one bit that sits on shared wires with lots of others, so it only reacts when it's picked.\n\nOn a tick where SEL and WE are both 1, store D. Q shows the stored bit while SEL is 1, and 0 otherwise, so the outputs of many cells can be joined with OR gates.\n\nHint: a HOLD for the bit, and an AND gate on the way out."] =
+            "Eine Speicherzelle ist ein Bit, das sich die Leitungen mit vielen anderen teilt, deshalb reagiert sie nur, wenn sie ausgewählt ist.\n\nIn einem Takt, in dem SEL und WE beide 1 sind, speichere D. Q zeigt das gespeicherte Bit, solange SEL 1 ist, sonst 0, damit sich die Ausgänge vieler Zellen mit OR-Gattern zusammenführen lassen.\n\nTipp: ein HOLD für das Bit und ein AND-Gatter auf dem Weg nach draußen.",
+        ["Random-access memory: four words of 4 bits, any of which you can read or write by its address A1 A0.\n\nQ always shows the word at the address. On a tick where WE is 1, D is written there. Every word starts at 0.\n\nHint: four REG4s hold the words. A decoder picks which one gets LOAD (with WE as its enable), and MUX4s pick which word comes out. Finish this and you get RAM16x4: the same thing with 16 words."] =
+            "Arbeitsspeicher mit wahlfreiem Zugriff: vier Wörter zu 4 Bit, von denen du jedes über seine Adresse A1 A0 lesen oder schreiben kannst.\n\nQ zeigt immer das Wort an der Adresse. In einem Takt, in dem WE 1 ist, wird D dorthin geschrieben. Jedes Wort startet bei 0.\n\nTipp: Vier REG4 halten die Wörter. Ein Decoder wählt, welches LOAD bekommt (mit WE als Freigabe), und MUX4 wählen, welches Wort herauskommt. Schaffst du es, bekommst du RAM16x4: dasselbe mit 16 Wörtern.",
+        ["Read-only memory holds words that never change: start-up code, fonts, tables. You set its contents when you build the board.\n\nQ is digit number A of π: 3, 1, 4, 1, 5, 9, 2, 6, 5, 3, 5, 8, 9, 7, 9, 3 for A = 0 to 15.\n\nHint: you could work out every bit with gates, or place a ROM16x4, double-click it and type the 16 digits."] =
+            "Festwertspeicher hält Wörter, die sich nie ändern: Startcode, Schriften, Tabellen. Seinen Inhalt legst du fest, wenn du die Platine baust.\n\nQ ist die Ziffer Nummer A von π: 3, 1, 4, 1, 5, 9, 2, 6, 5, 3, 5, 8, 9, 7, 9, 3 für A = 0 bis 15.\n\nTipp: Du könntest jedes Bit mit Gattern ausrechnen, oder du setzt ein ROM16x4, doppelklickst es und tippst die 16 Ziffern ein.",
+        ["Structures"] = "Strukturen",
+        ["Stack"] = "Stack",
+        ["A stack is a pile of words: you can only add to the top or take from the top. The last one in is the first one out.\n\nPUSH puts D on top. POP takes the top word off, so the one under it shows again. TOP shows the word on top. The stack holds 4 words; a word pushed off the bottom is lost, and popping an empty stack gives 0. If PUSH and POP come together, PUSH wins.\n\nHint: four REG4s in a row. On a push, every word moves one place down; on a pop, one place up. A MUX4 in front of each register picks which neighbour it copies."] =
+            "Ein Stack ist ein Stapel von Wörtern: Du kannst nur oben etwas drauflegen oder oben etwas wegnehmen. Was zuletzt hineinkommt, kommt zuerst wieder heraus.\n\nPUSH legt D oben drauf. POP nimmt das oberste Wort weg, sodass das darunter wieder sichtbar wird. TOP zeigt das oberste Wort. Der Stack hält 4 Wörter; ein Wort, das unten herausgeschoben wird, ist verloren, und POP auf einem leeren Stack ergibt 0. Kommen PUSH und POP zusammen, gewinnt PUSH.\n\nTipp: vier REG4 in einer Reihe. Bei PUSH rückt jedes Wort einen Platz nach unten, bei POP einen nach oben. Ein MUX4 vor jedem Register wählt, welchen Nachbarn es übernimmt.",
+        ["Queue"] = "Warteschlange",
+        ["A queue is a line: words leave in the order they came in, first in, first out.\n\nPUSH adds D at the back. POP removes the word at the front. FRONT shows the word at the front. It holds up to 4 words, and PUSH and POP may come together.\n\nHint: keep the words in four registers, and two counters as pointers: one says where the next word goes, the other where the front is. A decoder and the write pointer pick the register to fill; MUX4s and the read pointer pick FRONT."] =
+            "Eine Warteschlange ist eine Schlange: Wörter verlassen sie in der Reihenfolge, in der sie gekommen sind. Wer zuerst kommt, geht zuerst.\n\nPUSH stellt D hinten an. POP entfernt das Wort vorne. FRONT zeigt das Wort vorne. Sie hält bis zu 4 Wörter, und PUSH und POP dürfen zusammen kommen.\n\nTipp: Halte die Wörter in vier Registern und nimm zwei Zähler als Zeiger: Einer sagt, wohin das nächste Wort kommt, der andere, wo vorne ist. Ein Decoder und der Schreibzeiger wählen das Register, das gefüllt wird; MUX4 und der Lesezeiger wählen FRONT.",
+        ["Cache"] = "Cache",
+        ["Big memory is slow, so chips keep a small, fast copy of what they used last: a cache. Before reading the slow memory, they ask the cache whether it already has the address.\n\nThis cache remembers one address. On a tick where FILL is 1, it stores A. HIT is 1 when A is the address it holds. At the start it holds nothing, so there is no hit, not even for address 0.\n\nHint: a REG4 for the address, a HOLD that remembers that something was stored, and a 4-bit equality check."] =
+            "Großer Speicher ist langsam, deshalb halten Chips eine kleine, schnelle Kopie dessen, was sie zuletzt benutzt haben: einen Cache. Bevor sie den langsamen Speicher lesen, fragen sie den Cache, ob er die Adresse schon hat.\n\nDieser Cache merkt sich eine Adresse. In einem Takt, in dem FILL 1 ist, speichert er A. HIT ist 1, wenn A die Adresse ist, die er hält. Am Anfang hält er nichts, also gibt es keinen Treffer, nicht einmal für Adresse 0.\n\nTipp: ein REG4 für die Adresse, ein HOLD, das sich merkt, dass etwas gespeichert wurde, und ein 4-Bit-Gleichheitstest.",
+        ["Missed-call lamp"] = "Verpasster-Besuch-Lampe",
+        ["Our smart doorbell should tell people someone rang while they were out.\n\nWhen the bell RINGs, light the LAMP straight away and keep it lit, even after the ringing stops, until the owner presses SEEN. If both happen at once, SEEN wins."] =
+            "Unsere smarte Türklingel soll den Leuten zeigen, dass jemand geklingelt hat, während sie weg waren.\n\nWenn es klingelt (RING), schalte die Lampe (LAMP) sofort ein und lass sie an, auch wenn das Klingeln aufhört, bis der Besitzer SEEN drückt. Passiert beides gleichzeitig, gewinnt SEEN.",
+        ["Alarm panel"] = "Alarmanlage",
+        ["A home alarm panel.\n\nPressing ARM arms the system and DISARM disarms it, right away; if both are pressed together, DISARM wins. ARMED shows whether it's armed. Sound the SIREN whenever the DOOR is open while the system is armed."] =
+            "Eine Alarmanlage fürs Haus.\n\nARM schaltet die Anlage scharf und DISARM schaltet sie unscharf, und zwar sofort; werden beide zusammen gedrückt, gewinnt DISARM. ARMED zeigt, ob sie scharf ist. Lass die Sirene (SIREN) heulen, wann immer die Tür (DOOR) offen ist, während die Anlage scharf ist.",
+        ["Noor Haddad, installer"] = "Noor Haddad, Installation",
+        ["Push-button lamp"] = "Tasterlampe",
+        ["One button for our table lamp: press to turn it on, press again to turn it off.\n\nHolding the button down counts as one press. On the tick the button goes from released to PRESSed, the LAMP switches over from the next tick on. The lamp starts off."] =
+            "Ein Knopf für unsere Tischlampe: einmal drücken zum Einschalten, noch mal drücken zum Ausschalten.\n\nGedrückt halten zählt als ein Druck. In dem Takt, in dem der Knopf von losgelassen auf gedrückt (PRESS) wechselt, schaltet die Lampe (LAMP) ab dem nächsten Takt um. Die Lampe ist anfangs aus.",
+        ["Ada Okafor, product"] = "Ada Okafor, Produkt",
+        ["Doorbell chime"] = "Türgong",
+        ["Holding the doorbell button rings it over and over. We only want one chime per press.\n\nSend a PULSE on the tick the button goes from released to PRESSed, and only on that tick."] =
+            "Wer den Klingelknopf gedrückt hält, lässt es immer wieder klingeln. Wir wollen nur einen Gong pro Druck.\n\nSende einen PULSE in dem Takt, in dem der Knopf von losgelassen auf gedrückt (PRESS) wechselt, und nur in diesem Takt.",
+        ["Flipper debouncer"] = "Flipper-Entpreller",
+        ["Our flipper buttons chatter: one press flickers on and off for a moment before it settles.\n\nOnly pass a press through when it's real: OUT is 1 on a tick where IN is 1 and was also 1 on the two ticks before."] =
+            "Unsere Flipperknöpfe prellen: Ein Druck flackert kurz an und aus, bevor er sich beruhigt.\n\nLass einen Druck nur durch, wenn er echt ist: OUT ist 1 in einem Takt, in dem IN 1 ist und auch in den zwei Takten davor 1 war.",
+        ["Instant replay"] = "Sofort-Wiederholung",
+        ["The stadium screen shows the speed of the last pitch and the one before.\n\nVAL is the reading on each tick. LAST shows what VAL was one tick ago, BEFORE what it was two ticks ago. Both start at 0."] =
+            "Die Stadionanzeige zeigt die Geschwindigkeit des letzten Wurfs und die des vorletzten.\n\nVAL ist der Messwert in jedem Takt. LAST zeigt, was VAL einen Takt vorher war, BEFORE, was es zwei Takte vorher war. Beide starten bei 0.",
+        ["Tomas Reiter, scoreboards"] = "Tomas Reiter, Anzeigetafeln",
+        ["Knock lock"] = "Klopfschloss",
+        ["A secret knock opens the shed: knock, pause, knock, knock.\n\nEach tick, KNOCK says whether there was a knock. OPEN on a tick where the last four ticks, this one included, went 1, 0, 1, 1 (oldest first)."] =
+            "Ein geheimes Klopfzeichen öffnet den Schuppen: klopf, Pause, klopf, klopf.\n\nIn jedem Takt sagt KNOCK, ob geklopft wurde. Öffne (OPEN) in einem Takt, in dem die letzten vier Takte, dieser mitgezählt, 1, 0, 1, 1 waren (der älteste zuerst).",
+        ["Lift call lamps"] = "Aufzug-Ruflampen",
+        ["Every floor has a call button with a lamp in it.\n\nPressing CALL on a floor lights that floor's LAMP from the next tick on, and it stays lit until the lift arrives there (AT). The lamp goes out from the tick after the lift arrives. If someone calls on the floor where the lift is arriving, the lamp stays out."] =
+            "Jedes Stockwerk hat einen Rufknopf mit einer Lampe darin.\n\nEin Druck auf CALL in einem Stockwerk schaltet ab dem nächsten Takt dessen Lampe (LAMP) ein, und sie bleibt an, bis der Aufzug dort ankommt (AT). Ab dem Takt nach der Ankunft ist die Lampe aus. Ruft jemand in dem Stockwerk, in dem der Aufzug gerade ankommt, bleibt die Lampe aus.",
+        ["Ruth Mbeki, controls"] = "Ruth Mbeki, Steuerung",
+        ["Car park sign"] = "Parkhausanzeige",
+        ["Our smallest car park has 3 spaces and a sign at the gate.\n\nCount the cars: ENTER adds one and LEAVE takes one away. The count can't go above 3 or below 0, and if both happen on the same tick it stays the same. Light FULL at 3 cars and EMPTY at 0. The count starts at 0."] =
+            "Unser kleinstes Parkhaus hat 3 Plätze und eine Anzeige an der Schranke.\n\nZähle die Autos: ENTER zählt eins dazu und LEAVE eins ab. Der Zähler kann nicht über 3 oder unter 0 gehen, und passiert beides im selben Takt, bleibt er gleich. Lass bei 3 Autos FULL leuchten und bei 0 EMPTY. Der Zähler startet bei 0.",
+        ["Jonas Berg, operations"] = "Jonas Berg, Betrieb",
+        ["Code lock"] = "Codeschloss",
+        ["A lock with a code the owner can change.\n\nOn a tick where SET is 1, store KEY as the new code. OPEN on a tick where ENTER is 1 and KEY matches the stored code. The code starts as 0."] =
+            "Ein Schloss mit einem Code, den der Besitzer ändern kann.\n\nIn einem Takt, in dem SET 1 ist, speichere KEY als neuen Code. Öffne (OPEN) in einem Takt, in dem ENTER 1 ist und KEY zum gespeicherten Code passt. Der Code ist anfangs 0.",
+        ["Each table keeps the best score of the day.\n\nWhen a game ends, DONE is 1 and SCORE holds its score. If it beats the best so far, it becomes the new best from the next tick. BEST shows the best score, and starts at 0."] =
+            "Jeder Tisch merkt sich die beste Punktzahl des Tages.\n\nWenn ein Spiel endet, ist DONE 1 und SCORE hält seine Punktzahl. Schlägt sie die bisher beste, wird sie ab dem nächsten Takt die neue beste. BEST zeigt die beste Punktzahl und startet bei 0.",
+        ["Sold-out lights"] = "Ausverkauft-Lampen",
+        ["Our machines have four slots, numbered 0 to 3 by A1 A0.\n\nWhen the last item in a slot sells, SOLD comes with that slot's number: mark it empty from the next tick on. EMPTY shows the mark of the slot A1 A0 points at. REFILL clears every mark, and wins if it comes with SOLD."] =
+            "Unsere Automaten haben vier Fächer, nummeriert von 0 bis 3 durch A1 A0.\n\nWenn das letzte Stück in einem Fach verkauft ist, kommt SOLD mit der Nummer dieses Fachs: Markiere es ab dem nächsten Takt als leer. EMPTY zeigt die Markierung des Fachs, auf das A1 A0 zeigt. REFILL löscht alle Markierungen und gewinnt, wenn es mit SOLD zusammen kommt.",
+        ["Radio presets"] = "Radio-Senderspeicher",
+        ["Four preset buttons for our car radio.\n\nP1 P0 is the preset button that's held. TUNE shows the station saved on it. Holding it while STORE is 1 saves FREQ there. Every preset starts at 0."] =
+            "Vier Stationstasten für unser Autoradio.\n\nP1 P0 ist die Taste, die gedrückt ist. TUNE zeigt den Sender, der darauf gespeichert ist. Wird sie gedrückt, während STORE 1 ist, wird FREQ dort gespeichert. Jede Taste startet bei 0.",
+        ["Mei Lin, car audio"] = "Mei Lin, Autoradios",
+        ["Lap time log"] = "Rundenzeit-Protokoll",
+        ["The track logs every lap time for the coaches.\n\nOn a tick where LOG is 1, LAP is written at the next free place in the log: place 0, then 1, 2 and so on, back to 0 after 15. On other ticks, Q shows the time at place READ. While logging, Q shows what was at the place being written, before the new time goes in.\n\nHint: one RAM16x4. A counter makes the write address, and a MUX4 picks the address the RAM sees."] =
+            "Die Rennbahn protokolliert jede Rundenzeit für die Trainer.\n\nIn einem Takt, in dem LOG 1 ist, wird LAP an den nächsten freien Platz im Protokoll geschrieben: Platz 0, dann 1, 2 und so weiter, nach 15 wieder 0. In anderen Takten zeigt Q die Zeit an Platz READ. Während protokolliert wird, zeigt Q, was an dem Platz stand, der gerade beschrieben wird, bevor die neue Zeit hineinkommt.\n\nTipp: ein RAM16x4. Ein Zähler liefert die Schreibadresse, und ein MUX4 wählt die Adresse, die das RAM sieht.",
+        ["Carla Ruiz, timing"] = "Carla Ruiz, Zeitmessung",
+        ["Calendar chip"] = "Kalenderchip",
+        ["Our watch needs to know how long each month is.\n\nMONTH is 1 for January up to 12 for December. EXTRA is how many days the month has beyond 28: 3 for January, 0 for February (we skip leap years), 3 for March, 2 for April, and so on. For 0, 13, 14 and 15, EXTRA is 0."] =
+            "Unsere Uhr muss wissen, wie lang jeder Monat ist.\n\nMONTH ist 1 für Januar bis 12 für Dezember. EXTRA ist, wie viele Tage der Monat über 28 hinaus hat: 3 für Januar, 0 für Februar (Schaltjahre lassen wir weg), 3 für März, 2 für April und so weiter. Für 0, 13, 14 und 15 ist EXTRA 0.",
+        ["Otto Lang, watchmaker"] = "Otto Lang, Uhrmacher",
+        ["Undo history"] = "Rückgängig-Verlauf",
+        ["Our drawing app needs an undo button for its brush size.\n\nSAVE remembers VAL on top of the history. UNDO goes back one step. OUT shows the last value remembered, and CAN_UNDO is 1 while there's anything to undo. The history keeps the last 4 values; older ones are forgotten. If SAVE and UNDO come together, SAVE wins."] =
+            "Unsere Mal-App braucht einen Rückgängig-Knopf für die Pinselgröße.\n\nSAVE merkt sich VAL oben im Verlauf. UNDO geht einen Schritt zurück. OUT zeigt den zuletzt gemerkten Wert, und CAN_UNDO ist 1, solange es etwas rückgängig zu machen gibt. Der Verlauf hält die letzten 4 Werte; ältere werden vergessen. Kommen SAVE und UNDO zusammen, gewinnt SAVE.",
+        ["Hana Sato, apps"] = "Hana Sato, Apps",
+        ["Bump flags"] = "Stoßmelder",
+        ["Remember us? Bitsy, our parcel robot, now drives through busy offices, and customers want to know when it bumps into things.\n\nWhen the left bumper is HIT, light WARN_L straight away and keep it lit until someone presses RESET. Same for the right side. RESET clears both and wins if it comes together with a hit."] =
+            "Erinnerst du dich an uns? Bitsy, unser Paketroboter, fährt jetzt durch volle Büros, und die Kunden wollen wissen, wenn er irgendwo anstößt.\n\nWird die linke Stoßstange getroffen (HIT), schalte WARN_L sofort ein und lass es an, bis jemand RESET drückt. Genauso für die rechte Seite. RESET löscht beide und gewinnt, wenn es mit einem Treffer zusammen kommt.",
+        ["Bump log"] = "Stoßprotokoll",
+        ["The service team wants the last few seconds before a bump.\n\nEvery tick, shift HIT into LOG: the newest reading becomes bit 0, the reading before it bit 1, and so on, up to 4 readings. LOG shows the readings up to the last tick, so this tick's HIT appears on the next one. It starts at 0."] =
+            "Das Serviceteam will die letzten Sekunden vor einem Stoß sehen.\n\nSchiebe in jedem Takt HIT in LOG: Der neueste Messwert wird Bit 0, der davor Bit 1 und so weiter, bis zu 4 Messwerte. LOG zeigt die Messwerte bis zum letzten Takt, das HIT dieses Takts erscheint also im nächsten. Es startet bei 0.",
+        ["Route memory"] = "Routenspeicher",
+        ["Customers want Bitsy to learn new routes by being shown once.\n\nA route has 16 steps, numbered by STEP. While Bitsy is being shown the way, REC is 1 and TURN is the direction to take at that step: store it. When it drives on its own, DIR shows the direction stored for STEP. Every step starts at 0."] =
+            "Die Kunden wollen, dass Bitsy neue Routen lernt, wenn man sie ihm einmal zeigt.\n\nEine Route hat 16 Schritte, nummeriert durch STEP. Während Bitsy der Weg gezeigt wird, ist REC 1 und TURN ist die Richtung für diesen Schritt: Speichere sie. Fährt er allein, zeigt DIR die für STEP gespeicherte Richtung. Jeder Schritt startet bei 0.",
+        ["Parcel queue"] = "Paket-Warteschlange",
+        ["Bitsy 3 goes into production next month, and it carries up to 3 parcels at once.\n\nLOAD puts a parcel in, with ROOM saying where it goes. DROP delivers the parcel that's been on board longest. NEXT shows the room of that parcel, or 0 when Bitsy is EMPTY. LOAD and DROP may come together."] =
+            "Bitsy 3 geht nächsten Monat in Serie und trägt bis zu 3 Pakete auf einmal.\n\nLOAD lädt ein Paket ein, und ROOM sagt, wohin es geht. DROP liefert das Paket aus, das am längsten an Bord ist. NEXT zeigt den Raum dieses Pakets oder 0, wenn Bitsy leer ist (EMPTY). LOAD und DROP dürfen zusammen kommen.",
+        ["Quad latch"] = "Vierfach-Latch",
+        ["Theo and I make memory chips in my grandmother's wine cellar. Our first product needs a design: four latches in one package.\n\nWhile EN is 1, Q follows D. While EN is 0, Q holds the last number it had. Q starts at 0."] =
+            "Theo und ich bauen Speicherchips im Weinkeller meiner Großmutter. Unser erstes Produkt braucht einen Entwurf: vier Latches in einem Gehäuse.\n\nSolange EN 1 ist, folgt Q dem D. Solange EN 0 ist, hält Q die letzte Zahl, die es hatte. Q startet bei 0.",
+        ["Ines Varga, co-founder"] = "Ines Varga, Mitgründerin",
+        ["Register chip"] = "Registerchip",
+        ["The quad latch sold out at the electronics fair. Customers now ask for a clocked register.\n\nOn a tick where LOAD is 1, store D. On a tick where CLR is 1, clear it to 0 instead; CLR wins over LOAD. Q shows the stored number."] =
+            "Das Vierfach-Latch war auf der Elektronikmesse ausverkauft. Jetzt fragen die Kunden nach einem getakteten Register.\n\nIn einem Takt, in dem LOAD 1 ist, speichere D. In einem Takt, in dem CLR 1 ist, lösche es stattdessen auf 0; CLR gewinnt gegen LOAD. Q zeigt die gespeicherte Zahl.",
+        ["Bank select"] = "Bankauswahl",
+        ["Our boards will carry four memory banks, and the address picks the bank.\n\nThe top two bits of A (A3 and A2) say which bank: turn on that bank's chip select CS, and only while EN is 1. The low two bits don't matter here."] =
+            "Unsere Platinen bekommen vier Speicherbänke, und die Adresse wählt die Bank.\n\nDie oberen zwei Bits von A (A3 und A2) sagen, welche Bank: Schalte die Chipauswahl CS dieser Bank ein, und nur, solange EN 1 ist. Die unteren zwei Bits spielen hier keine Rolle.",
+        ["SRAM bank"] = "SRAM-Bank",
+        ["Our first memory bank: 16 words of 4 bits.\n\nQ shows the word at address A, but only while OE (output enable) is 1; otherwise Q is 0, so several banks can share the wires. On a tick where WE is 1, D is written to address A, whatever OE is."] =
+            "Unsere erste Speicherbank: 16 Wörter zu 4 Bit.\n\nQ zeigt das Wort an Adresse A, aber nur, solange OE (Ausgabefreigabe) 1 ist; sonst ist Q 0, damit sich mehrere Bänke die Leitungen teilen können. In einem Takt, in dem WE 1 ist, wird D an Adresse A geschrieben, egal was OE ist.",
+        ["Boot ROM"] = "Boot-ROM",
+        ["A computer maker wants our banks, but their board needs a boot ROM that plays its start-up code, one word per tick.\n\nThe code is 1 B A D B 0 0 2 C 0 F F E E 4 2 (16 hex words). CODE shows word 0 at the start. On every tick where RUN is 1, move on to the next word, and wrap back to word 0 after word 15.\n\nHint: a 4-bit counter for the address and a ROM16x4 for the code."] =
+            "Ein Computerhersteller will unsere Bänke, aber seine Platine braucht ein Boot-ROM, das den Startcode abspielt, ein Wort pro Takt.\n\nDer Code ist 1 B A D B 0 0 2 C 0 F F E E 4 2 (16 Hex-Wörter). CODE zeigt am Anfang Wort 0. In jedem Takt, in dem RUN 1 ist, geht es zum nächsten Wort, und nach Wort 15 wieder zurück zu Wort 0.\n\nTipp: ein 4-Bit-Zähler für die Adresse und ein ROM16x4 für den Code.",
+        ["Calculator stack"] = "Taschenrechner-Stack",
+        ["A pocket calculator maker needs a stack chip. Their calculators work on the top two numbers of the stack.\n\nPUSH puts D on top; POP takes the top number off. X shows the top number and Y the one under it. The stack holds 4 numbers, popping an empty stack gives 0, and PUSH wins over POP."] =
+            "Ein Hersteller von Taschenrechnern braucht einen Stack-Chip. Seine Rechner arbeiten mit den obersten zwei Zahlen des Stacks.\n\nPUSH legt D oben drauf; POP nimmt die oberste Zahl weg. X zeigt die oberste Zahl und Y die darunter. Der Stack hält 4 Zahlen, POP auf einem leeren Stack ergibt 0, und PUSH gewinnt gegen POP.",
+        ["Cache module"] = "Cache-Modul",
+        ["The big one: a cache that makes our memory fast enough for real computers. If this works, it goes into production.\n\nThe cache has two lines. A0 picks the line, and the other three bits, A3 A2 A1, are the tag. On a tick where FILL is 1, the line A0 picks stores the tag and the word D. HIT is 1 when that line holds something and its tag matches A's. Q shows the stored word on a hit, and 0 otherwise. Both lines start empty."] =
+            "Der große Moment: ein Cache, der unseren Speicher schnell genug für echte Computer macht. Wenn das funktioniert, geht er in Serie.\n\nDer Cache hat zwei Zeilen. A0 wählt die Zeile, und die anderen drei Bits, A3 A2 A1, sind das Tag. In einem Takt, in dem FILL 1 ist, speichert die Zeile, die A0 wählt, das Tag und das Wort D. HIT ist 1, wenn diese Zeile etwas hält und ihr Tag zu dem von A passt. Q zeigt bei einem Treffer das gespeicherte Wort, sonst 0. Beide Zeilen starten leer.",
+        ["Address decoder: the output Y numbered by A1 A0 is 1, the other three are 0. With EN at 0, all four are 0."] =
+            "Adressdecoder: Der Ausgang Y mit der Nummer A1 A0 ist 1, die anderen drei sind 0. Ist EN 0, sind alle vier 0.",
+        ["Memory: 16 addresses of 4 bits each. Q always shows what's stored at address A. On a tick where WE is 1, D is written to address A."] =
+            "Speicher: 16 Adressen zu je 4 Bit. Q zeigt immer, was an Adresse A gespeichert ist. In einem Takt, in dem WE 1 ist, wird D an Adresse A geschrieben.",
+        ["Read-only memory: 16 addresses of 4 bits each, set on the board. Q shows what's stored at address A. Double-click it to edit its contents."] =
+            "Festwertspeicher: 16 Adressen zu je 4 Bit, festgelegt auf der Platine. Q zeigt, was an Adresse A gespeichert ist. Doppelklick zum Bearbeiten des Inhalts.",
     };
 }

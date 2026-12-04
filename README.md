@@ -1,23 +1,31 @@
 # ByteMemory
 
-A logic-circuit puzzle game: start with a single NAND gate, build your own chips, then build latches, registers and RAM, and take contracts that need a memory.
+A logic-circuit puzzle game about memory: start with a single NAND gate, wire two gates into a loop that remembers a bit, and build your way up through flip-flops, registers and RAM to stacks, queues and a cache.
 
 Built with C#, .NET 11 and [Avalonia](https://avaloniaui.net).
 
+ByteMemory is one of three sister games, with [ByteGPU](https://github.com/DevStarByte/ByteGPU) and [ByteCPU](https://github.com/DevStarByte/ByteCPU). They share the simulator, the chip format and the save format.
+
 ## The game
 
-- **Tutorial.** Eleven basics lessons take you from a lone NAND gate to inverters, every two-input gate, adders, a selector and a comparator. Every chip you build is added to your parts, and an on-board coach walks you through the first steps.
-- **Contracts.** After the tutorial, clients post jobs on a contract board: fridge door logic, an espresso machine interlock, garage door safety, a drone that flies home, a bank vault and more. Offers are drawn at random from what your rank allows.
+- **Basics.** Eleven lessons take you from a lone NAND gate to inverters, every two-input gate, adders, a selector and a comparator. Every chip you build is added to your parts, and an on-board coach walks you through the first steps.
+- **Latches.** Wires may loop now. Two NOR gates in a loop make an SR latch, a little logic in front makes a D latch, and two D latches on the clock make the flip-flop that becomes the REG part.
+- **Memory.** Toggles, load-or-keep registers and counters, built from REG. Clocked tests are shown as a timing diagram, tick by tick.
+- **Registers.** Numbers travel on 4-bit buses. Build REG4 and MUX4 (the same parts as in ByteCPU) and a register file of two registers behind one set of pins.
+- **Addresses.** An address decoder, a memory cell, and your own RAM of four words, which unlocks RAM16x4: 16 words you can read by address right away and write on a tick.
+- **Structures.** A ROM you program by typing its contents, a stack, a queue with read and write pointers, and a cache that knows whether it already holds an address.
+- **RAM and ROM on the board.** RAM16x4 and ROM16x4 show their 16 words on the part, with the addressed one lit. Double-click a ROM to type its contents, one hex digit per address.
+- **Contracts.** After the basics, clients post jobs on a contract board: a parity check, a memory map, a missed-call lamp, an alarm panel, a knock lock, lift call lamps, a code lock, a high-score keeper, radio presets, a lap time log, a calendar chip, an undo history and more. Offers are drawn at random from what your rank allows, and each job needs only the chapters it lists.
 - **Company money.** Your company starts with 100 cr. Clients pay the fee as soon as you accept a job, and the parts you build with are paid when you deliver, so cheaper builds keep more. There are no budgets: any working build is accepted. Give a job back unfinished and you repay the fee. Rebuild a delivered job more cheaply to raise your best profit, which counts toward your rank.
-- **Memory.** A second tutorial chapter adds a clock and the REG memory part. Build delay lines, toggles, registers and counters, then take clocked jobs like a metro turnstile, a car's turn signal and a four-phase traffic light. Clocked tests are shown as a timing diagram, tick by tick.
+- **Bitsy Robotics.** The parcel robot from ByteGPU and ByteCPU needs a memory: bump flags, a bump log, a route it learns by being shown once, and a parcel queue for Bitsy 3.
+- **Cellar Memory.** The main story: two founders make memory chips in a wine cellar. Design their quad latch, register chip, bank select, SRAM bank, boot ROM and calculator stack, and finally the cache module that goes into production.
 - **Chip workshop.** Design your own parts: name a chip, choose its pins, build what's inside and save it. Custom chips appear in your parts bar for contracts and the sandbox, cost what their insides cost, can be built from other custom chips, and can hold as much memory as you build into them. Chips with up to 6 bits of memory are stored as a lookup table, exactly as in ByteGPU and ByteCPU; bigger ones run the board inside them live (a chip with more memory than that loads in the older games but its outputs stay 0).
-- **Buses.** In the chip workshop and the sandbox, a pin can carry 4 bits at once: write `A:4` when you name a chip's pins. A bus is one thick wire showing its value; SPLIT4 and JOIN4 turn it into wires and back, and HIGH gives a steady 1. Chips with bus pins work the same in ByteCPU.
+- **Buses.** A pin can carry 4 bits at once: write `A:4` when you name a chip's pins. A bus is one thick wire showing its value; SPLIT4 and JOIN4 turn it into wires and back, and HIGH gives a steady 1. Chips with bus pins work the same in ByteCPU.
 - **Look inside.** Double-click any part to open the board it was built from: your lesson or contract build, your own chip, or a NAND flip-flop for REG. Next to it are your results for that build: its truth table or timing diagram, how many parts you used and whether it was NAND only.
 - **Debugger.** In the sandbox and the chip workshop, press Debug (or F10) to step through your circuit: the signal moves one layer of parts per step, parts it hasn't reached yet are greyed out, and the ones it just reached are outlined. On boards with memory, stepping past the end ticks the clock. Run all inputs plays every input combination through the board like a test run, fills in the truth table row by row and sums up what each output did, with no pass or fail.
-- **Achievements.** 20 local achievements for progress, frugal or clever builds and using the tools, a couple of them secret.
+- **Achievements.** 33 local achievements for progress, frugal or clever builds and using the tools, a couple of them secret.
 - **Ranks.** Profits raise your rank from Apprentice to Chip architect, and higher ranks unlock bigger clients.
 - **Your company.** When the contract board opens you found your own company: clients hire it by name, and you can rename it in Settings.
-- **Bitsy Robotics.** A storyline that starts right after the tutorial: a two-person garage startup hires you to wire up their parcel robot, from bumpers and line following to brakes, bump memory and a parcel counter, until it goes into production.
 
 Test results only appear once you run the tests. The run plays every input combination through your board while signals flow along the wires.
 
@@ -96,6 +104,8 @@ Progress is saved to your local app data folder (`~/.local/share/ByteMemory/save
 | C over a wire | Cycle the wire's color (all wires from that output change together) |
 | C over a part | Cycle the part's color (over a selected part, every selected part changes together) |
 | Share / import buttons | Copy the board as a code, or import a code from the clipboard |
+| Double-click a part | Look inside it: see how it's built |
+| Double-click a ROM | Type its contents: one hex digit per address (Enter keeps them, Esc cancels) |
 | Pencil button / double-click a note | Add a note to the board / edit it |
 | Shift + click | Place several of the same part |
 | Scroll / Home | Zoom / fit the board to the view |

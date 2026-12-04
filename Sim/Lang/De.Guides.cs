@@ -222,26 +222,7 @@ static partial class De_
         ["XNOR is 1 when the bits match."] = "XNOR ist 1, wenn die Bits übereinstimmen.",
 
         // ---- m-delay ----
-        ["Circuits that remember"] = "Schaltungen, die sich erinnern",
-        ["So far every output followed the inputs instantly. To count, store or animate anything, a circuit needs memory."] =
-            "Bisher folgte jeder Ausgang sofort den Eingängen. Um zu zählen, etwas zu speichern oder zu animieren, braucht eine Schaltung Speicher.",
-        ["Clocked boards run in ticks. On each tick the logic settles, the outputs are read, and then every memory part stores what's on its input."] =
-            "Getaktete Platinen laufen in Takten. In jedem Takt stabilisiert sich die Logik, die Ausgänge werden gelesen, und dann speichert jedes Speicherbauteil, was an seinem Eingang anliegt.",
-        ["A REG (register) holds one bit. Its Q output shows what its D input was on the previous tick. Use Step on the board to move the clock one tick at a time, and the timing diagram to see every tick of the test."] =
-            "Ein REG (Register) hält ein Bit. Sein Ausgang Q zeigt, was im vorigen Takt an seinem Eingang D lag. Mit „Schritt“ auf der Platine rückst du den Takt einzeln vor, und im Zeitdiagramm siehst du jeden Takt des Tests.",
-        ["One REG does the whole job: IN into D, Q out to OUT."] = "Ein REG erledigt alles: IN in D, Q hinaus zu OUT.",
-        ["Memory starts at 0, so OUT is 0 on the very first tick."] = "Speicher startet bei 0, also ist OUT im allerersten Takt 0.",
-        ["Feeling brave? Use CLK and NAND gates wired in loops instead of the REG. Double-click a REG to see how it's done."] =
-            "Mutig? Nimm statt des REG den CLK und NAND-Gatter, die in Schleifen verdrahtet sind. Doppelklick auf ein REG zeigt dir, wie es geht.",
-        ["IN was 1 on the last tick and is 0 now. What does a REG wired to IN show on Q right now?"] =
-            "IN war im letzten Takt 1 und ist jetzt 0. Was zeigt ein mit IN verbundenes REG gerade an Q?",
         ["Q shows what D was one tick ago."] = "Q zeigt, was D vor einem Takt war.",
-        ["When does a REG store a new value?"] = "Wann speichert ein REG einen neuen Wert?",
-        ["Whenever its input changes"] = "Immer wenn sich sein Eingang ändert",
-        ["On every clock tick"] = "Bei jedem Takt",
-        ["Only when the tests start"] = "Nur wenn die Tests starten",
-        ["Memory parts only store on a tick, so the logic has time to settle first."] =
-            "Speicherbauteile speichern nur im Takt, damit sich die Logik vorher stabilisieren kann.",
 
         // ---- m-toggle ----
         ["Feedback"] = "Rückkopplung",
@@ -337,5 +318,250 @@ static partial class De_
         ["Finish the basics first."] = "Schließ zuerst die Grundlagen ab.",
         ["This is the last lesson of the basics. Finish it and the contract board opens: real clients who pay up front."] =
             "Das ist die letzte Lektion der Grundlagen. Schaffst du sie, öffnet sich die Auftragstafel: echte Kunden, die im Voraus zahlen.",
+
+        // ---------- ByteMemory: guides for the memory chapters ----------
+        ["Register file"] = "Registersatz",
+        ["Decoder"] = "Decoder",
+        ["High-score keeper"] = "Highscore-Wächter",
+        ["Numbers on buses"] = "Zahlen auf Bussen",
+        ["A bus is a bundle of wires drawn as one thick trace. It carries a whole number, and the board shows its value. Bus pins are drawn as tall pads and connect only to buses of the same width."] =
+            "Ein Bus ist ein Bündel von Leitungen, gezeichnet als eine dicke Leiterbahn. Er trägt eine ganze Zahl, und die Platine zeigt ihren Wert. Bus-Pins sind hohe Pads und verbinden sich nur mit Bussen derselben Breite.",
+        ["When you need the bits themselves, SPLIT4 unbundles a bus into its four wires, and JOIN4 bundles four wires back into a bus."] =
+            "Wenn du die einzelnen Bits brauchst, teilt SPLIT4 einen Bus in seine vier Leitungen auf, und JOIN4 bündelt vier Leitungen wieder zu einem Bus.",
+        ["Bit 0 of A becomes bit 1 of D, bit 1 becomes bit 2, and so on. Bit 3 falls off the top: that's C."] =
+            "Bit 0 von A wird Bit 1 von D, Bit 1 wird Bit 2 und so weiter. Bit 3 fällt oben heraus: Das ist C.",
+        ["Nothing goes into bit 0 of D. An unwired pin reads 0, which is exactly what doubling needs."] =
+            "In Bit 0 von D kommt nichts. Ein unverbundener Pin liest 0, und genau das braucht das Verdoppeln.",
+        ["Click the A terminal to count it up and watch D: 1, 2, 3 become 2, 4, 6."] =
+            "Klick auf den Anschluss A, um hochzuzählen, und beobachte D: Aus 1, 2, 3 wird 2, 4, 6.",
+        ["A = 6 (0110). What is D?"] = "A = 6 (0110). Was ist D?",
+        ["Every bit moves up one place: 0110 becomes 1100 = 12."] = "Jedes Bit rückt eine Stelle nach oben: Aus 0110 wird 1100 = 12.",
+        ["Which part turns a 4-bit bus into four separate wires?"] = "Welches Bauteil macht aus einem 4-Bit-Bus vier einzelne Leitungen?",
+        ["SPLIT4 splits a bus apart; JOIN4 does the opposite."] = "SPLIT4 teilt einen Bus auf; JOIN4 macht das Gegenteil.",
+        ["A whole number that stays"] = "Eine ganze Zahl, die bleibt",
+        ["Like HOLD, a register only takes a new value when told to. Otherwise it keeps what it has, tick after tick."] =
+            "Wie HOLD übernimmt ein Register nur dann einen neuen Wert, wenn es dazu aufgefordert wird. Sonst behält es seinen Wert, Takt für Takt.",
+        ["Four HOLDs side by side, all listening to the same LOAD."] = "Vier HOLDs nebeneinander, die alle auf dasselbe LOAD hören.",
+        ["Run the clock with Step and watch Q change only on ticks where LOAD is 1."] =
+            "Lass den Takt mit Schritt laufen und sieh zu, wie sich Q nur in Takten ändert, in denen LOAD 1 ist.",
+        ["Q is 9. On the next tick LOAD = 0 and D = 4. What is Q after the tick?"] =
+            "Q ist 9. Im nächsten Takt sind LOAD = 0 und D = 4. Was ist Q nach dem Takt?",
+        ["With LOAD at 0, the register keeps its value."] = "Mit LOAD auf 0 behält das Register seinen Wert.",
+        ["How many bits of memory does REG4 hold?"] = "Wie viele Bits Speicher hat REG4?",
+        ["One bit per memory cell, four cells."] = "Ein Bit pro Speicherzelle, vier Zellen.",
+        ["Choosing a whole number"] = "Eine ganze Zahl auswählen",
+        ["All four share the same SEL, so the whole number switches at once."] =
+            "Alle vier teilen sich dasselbe SEL, damit die ganze Zahl auf einmal umschaltet.",
+        ["MUX picks A when SEL is 0 and B when SEL is 1. Use one per bit."] = "MUX nimmt A, wenn SEL 0 ist, und B, wenn SEL 1 ist. Nimm einen pro Bit.",
+        ["Wire SEL to all four MUXes. Ctrl + drop keeps the wire for more pins."] =
+            "Verbinde SEL mit allen vier MUX. Mit Strg beim Loslassen behältst du die Leitung für weitere Pins.",
+        ["SEL = 1, A = 3, B = 12. What is O?"] = "SEL = 1, A = 3, B = 12. Was ist O?",
+        ["SEL = 1 picks B."] = "SEL = 1 wählt B.",
+        ["How many MUX parts does an 8-bit selector need?"] = "Wie viele MUX braucht ein 8-Bit-Wähler?",
+        ["One for each bit."] = "Einen für jedes Bit.",
+        ["A loop that remembers"] = "Eine Schleife, die sich erinnert",
+        ["Wire a gate's output back into its own chain and the signal chases its own tail. Usually that's a mistake, but done right, a loop settles into one of two stable states and stays there. That's memory."] =
+            "Verbinde den Ausgang eines Gatters zurück in seine eigene Kette, und das Signal jagt seinem eigenen Schwanz hinterher. Meistens ist das ein Fehler, aber richtig gemacht, kommt eine Schleife in einem von zwei stabilen Zuständen zur Ruhe und bleibt dort. Das ist Speicher.",
+        ["Take two NOR gates and wire each one's output into the other's input. If Q is 1, the other NOR sees a 1 and outputs 0, which keeps Q at 1. If Q is 0, it all holds the other way round. Either state holds itself."] =
+            "Nimm zwei NOR-Gatter und verbinde den Ausgang von jedem mit einem Eingang des anderen. Ist Q 1, sieht das andere NOR eine 1 und gibt 0 aus, und das hält Q auf 1. Ist Q 0, hält sich alles andersherum. Jeder der beiden Zustände hält sich selbst.",
+        ["The free inputs push it over: a 1 on S forces the loop to Q = 1, a 1 on R forces it to Q = 0. When both go back to 0, the loop keeps whatever it was pushed to."] =
+            "Die freien Eingänge kippen sie um: Eine 1 an S zwingt die Schleife zu Q = 1, eine 1 an R zu Q = 0. Gehen beide zurück auf 0, behält die Schleife den Zustand, in den sie gekippt wurde.",
+        ["R goes into the NOR whose output is Q; S goes into the other one."] = "R geht in das NOR, dessen Ausgang Q ist; S geht in das andere.",
+        ["The board runs tick by tick so you can see Q hold on to its value. Flip S, then flip it back."] =
+            "Die Platine läuft Takt für Takt, damit du siehst, wie Q seinen Wert festhält. Schalte S um und dann wieder zurück.",
+        ["This is the only lesson where a loop through plain gates is the answer, not a bug."] =
+            "Das ist die einzige Lektion, in der eine Schleife durch einfache Gatter die Lösung ist und kein Fehler.",
+        ["S was 1 a moment ago and is now 0. R is 0. What is Q?"] = "S war gerade eben 1 und ist jetzt 0. R ist 0. Was ist Q?",
+        ["S set the latch, and with both inputs at 0 it keeps that value."] = "S hat das Latch gesetzt, und mit beiden Eingängen auf 0 behält es diesen Wert.",
+        ["What does a NOR output when one of its inputs is 1?"] = "Was gibt ein NOR aus, wenn einer seiner Eingänge 1 ist?",
+        ["NOR is 1 only when both inputs are 0."] = "NOR ist nur dann 1, wenn beide Eingänge 0 sind.",
+        ["It depends on the other input"] = "Das hängt vom anderen Eingang ab",
+        ["Storing a bit on one wire"] = "Ein Bit über eine Leitung speichern",
+        ["An SR latch needs a set button and a reset button. Most of the time you just want to say: store this bit, now."] =
+            "Ein SR-Latch braucht einen Setz- und einen Rücksetzknopf. Meistens willst du aber einfach sagen: Speichere dieses Bit, jetzt.",
+        ["A D latch does that. D is the bit, EN (enable) says when. While EN is 1 the latch is transparent: Q simply follows D. The moment EN drops to 0, Q freezes at whatever D was."] =
+            "Das macht ein D-Latch. D ist das Bit, EN (Freigabe) sagt, wann. Solange EN 1 ist, ist das Latch durchsichtig: Q folgt einfach D. Sobald EN auf 0 fällt, friert Q bei dem Wert ein, den D gerade hatte.",
+        ["Inside, it's an SR latch with a little logic in front: set when D is 1 and EN is 1, reset when D is 0 and EN is 1. With EN at 0, both S and R stay 0, so the latch holds."] =
+            "Innen ist es ein SR-Latch mit etwas Logik davor: setzen, wenn D 1 und EN 1 ist, rücksetzen, wenn D 0 und EN 1 ist. Mit EN auf 0 bleiben S und R beide 0, also hält das Latch.",
+        ["Rebuild the two-NOR latch from the last lesson behind those gates."] = "Bau das Latch aus zwei NORs aus der letzten Lektion hinter diese Gatter.",
+        ["EN is 1 and D changes from 0 to 1. What does Q do?"] = "EN ist 1 und D wechselt von 0 auf 1. Was macht Q?",
+        ["While EN is 1 the latch is transparent: Q follows D."] = "Solange EN 1 ist, ist das Latch durchsichtig: Q folgt D.",
+        ["Stays 0"] = "Bleibt 0",
+        ["Changes to 1 right away"] = "Wechselt sofort auf 1",
+        ["Changes on the next tick"] = "Wechselt im nächsten Takt",
+        ["EN is 0. What are S and R inside the latch?"] = "EN ist 0. Was sind S und R im Latch?",
+        ["Both ANDs see EN = 0, so neither sets nor resets: the latch holds."] =
+            "Beide ANDs sehen EN = 0, also wird weder gesetzt noch rückgesetzt: Das Latch hält.",
+        ["One step per tick"] = "Ein Schritt pro Takt",
+        ["A D latch follows D for as long as it's enabled. In a clocked circuit that's a problem: a value could race through several latches in a row within one tick."] =
+            "Ein D-Latch folgt D, solange es freigegeben ist. In einer getakteten Schaltung ist das ein Problem: Ein Wert könnte in einem Takt durch mehrere Latches hintereinander rasen.",
+        ["Clocked boards run in ticks. On each tick the logic settles, the outputs are read, and then the clock pulses. CLK shows that clock: 0 while things settle, then a short 1."] =
+            "Getaktete Platinen laufen in Takten. In jedem Takt kommt die Logik zur Ruhe, die Ausgänge werden gelesen, und dann pulsiert der Takt. CLK zeigt diesen Takt: 0, solange alles zur Ruhe kommt, dann kurz 1.",
+        ["A flip-flop is two D latches in a row. The first is open while CLK is 0 and takes in D. The second opens only while CLK is 1 and copies what the first holds. So a bit moves exactly one step per tick, and Q shows what D was one tick ago."] =
+            "Ein Flipflop sind zwei D-Latches hintereinander. Das erste ist offen, solange CLK 0 ist, und nimmt D auf. Das zweite öffnet nur, solange CLK 1 ist, und kopiert, was das erste hält. So rückt ein Bit pro Takt genau einen Schritt weiter, und Q zeigt, was D einen Takt vorher war.",
+        ["First latch: D in, enabled by NOT CLK. Second latch: the first latch's Q in, enabled by CLK."] =
+            "Erstes Latch: D hinein, freigegeben durch NOT CLK. Zweites Latch: das Q des ersten hinein, freigegeben durch CLK.",
+        ["Memory starts at 0, so Q is 0 on the very first tick."] = "Speicher startet bei 0, also ist Q im allerersten Takt 0.",
+        ["Finish it and REG, the flip-flop as one part, is yours. Double-click a REG later to see a version built from 9 NANDs."] =
+            "Schaffst du es, gehört REG dir, das Flipflop als ein Bauteil. Doppelklick später auf ein REG, um eine Version aus 9 NANDs zu sehen.",
+        ["D was 1 on the last tick and is 0 now. What does the flip-flop show on Q right now?"] =
+            "D war im letzten Takt 1 und ist jetzt 0. Was zeigt das Flipflop gerade auf Q?",
+        ["Why two latches and not one?"] = "Warum zwei Latches und nicht eins?",
+        ["The two latches are never open at the same time, so nothing can race through."] =
+            "Die beiden Latches sind nie gleichzeitig offen, also kann nichts durchrasen.",
+        ["So a bit moves only one step per tick"] = "Damit ein Bit pro Takt nur einen Schritt weiterrückt",
+        ["To store two bits"] = "Um zwei Bits zu speichern",
+        ["To make it faster"] = "Damit es schneller ist",
+        ["One wire carries one bit. A 4-bit number needs four wires, and memory moves whole words around all the time, so wiring them one bit at a time gets tiring fast."] =
+            "Eine Leitung trägt ein Bit. Eine 4-Bit-Zahl braucht vier Leitungen, und Speicher schiebt ständig ganze Wörter herum, also wird es schnell mühsam, sie Bit für Bit zu verdrahten.",
+        ["A word of memory is a row of memory cells that hold one number together. That row is a register."] =
+            "Ein Speicherwort ist eine Reihe von Speicherzellen, die zusammen eine Zahl halten. Diese Reihe ist ein Register.",
+        ["Reading memory means choosing: which register's word goes out on the wires? Each choice is a selector, a MUX, and for 4-bit numbers you need four of them working together."] =
+            "Speicher lesen heißt wählen: Wessen Wort geht auf die Leitungen hinaus? Jede Wahl ist ein Wähler, ein MUX, und für 4-Bit-Zahlen brauchst du vier davon, die zusammenarbeiten.",
+        ["Two registers, one set of pins"] = "Zwei Register, ein Satz Pins",
+        ["Real chips don't give every register its own pins: that would need far too many. Instead, registers share the same data wires, and a select signal says which one you mean."] =
+            "Echte Chips geben nicht jedem Register eigene Pins: Das wären viel zu viele. Stattdessen teilen sich die Register dieselben Datenleitungen, und ein Auswahlsignal sagt, welches gemeint ist.",
+        ["Reading: a selector picks which register's word reaches Q. Writing: the word on D goes to every register, but only the selected one gets LOAD."] =
+            "Lesen: Ein Wähler entscheidet, wessen Wort bei Q ankommt. Schreiben: Das Wort auf D geht an jedes Register, aber nur das ausgewählte bekommt LOAD.",
+        ["That's a register file, the smallest kind of addressable memory. SEL is its address."] =
+            "Das ist ein Registersatz, die kleinste Art adressierbaren Speichers. SEL ist seine Adresse.",
+        ["R0's LOAD is WE AND NOT SEL. R1's LOAD is WE AND SEL."] = "Das LOAD von R0 ist WE AND NOT SEL. Das LOAD von R1 ist WE AND SEL.",
+        ["A MUX4 with SEL on its SEL input picks the word for Q."] = "Ein MUX4 mit SEL an seinem SEL-Eingang wählt das Wort für Q.",
+        ["D can go straight to both registers: only the one that gets LOAD stores it."] =
+            "D kann direkt an beide Register gehen: Nur das, das LOAD bekommt, speichert es.",
+        ["SEL = 1 and WE = 1. Which register stores D?"] = "SEL = 1 und WE = 1. Welches Register speichert D?",
+        ["SEL picks R1, and only the picked register gets LOAD."] = "SEL wählt R1, und nur das gewählte Register bekommt LOAD.",
+        ["Both"] = "Beide",
+        ["SEL = 0 and WE = 0. What does Q show?"] = "SEL = 0 und WE = 0. Was zeigt Q?",
+        ["Q always shows the register SEL picks, writing or not."] = "Q zeigt immer das Register, das SEL wählt, ob geschrieben wird oder nicht.",
+        ["What's in R0"] = "Was in R0 steht",
+        ["What's in R1"] = "Was in R1 steht",
+        ["One line per address"] = "Eine Leitung pro Adresse",
+        ["Memory gives every word a number, its address. To write a word, the address has to wake up exactly one of them."] =
+            "Speicher gibt jedem Wort eine Nummer, seine Adresse. Um ein Wort zu schreiben, muss die Adresse genau eines davon aufwecken.",
+        ["A decoder does that: two address bits give four combinations, and each combination switches on its own output line. Address 2 (A1 = 1, A0 = 0) lights Y2 and nothing else."] =
+            "Das macht ein Decoder: Zwei Adressbits ergeben vier Kombinationen, und jede Kombination schaltet ihre eigene Ausgangsleitung ein. Adresse 2 (A1 = 1, A0 = 0) lässt Y2 leuchten und sonst nichts.",
+        ["EN (enable) switches the whole decoder off. That's how memory writes only when it's told to."] =
+            "EN (Freigabe) schaltet den ganzen Decoder ab. So schreibt Speicher nur, wenn er dazu aufgefordert wird.",
+        ["Each output is an AND of three things: EN and the two address bits, some of them flipped."] =
+            "Jeder Ausgang ist ein AND aus drei Dingen: EN und den zwei Adressbits, einige davon umgedreht.",
+        ["Y0 needs NOT A0 and NOT A1. Y3 needs A0 and A1."] = "Y0 braucht NOT A0 und NOT A1. Y3 braucht A0 und A1.",
+        ["Two NOTs are enough for the whole decoder: share them."] = "Zwei NOTs reichen für den ganzen Decoder: Teile sie.",
+        ["A1 = 0, A0 = 1, EN = 1. Which output is 1?"] = "A1 = 0, A0 = 1, EN = 1. Welcher Ausgang ist 1?",
+        ["A1 A0 = 01 is address 1."] = "A1 A0 = 01 ist Adresse 1.",
+        ["How many outputs does a decoder with 3 address bits need?"] = "Wie viele Ausgänge braucht ein Decoder mit 3 Adressbits?",
+        ["3 bits give 2 × 2 × 2 = 8 addresses."] = "3 Bits ergeben 2 × 2 × 2 = 8 Adressen.",
+        ["A bit on a shared wire"] = "Ein Bit auf einer geteilten Leitung",
+        ["A real memory chip is a grid of cells, thousands of them on the same wires. Each cell has a select line from the decoder; only the selected cell reacts."] =
+            "Ein echter Speicherchip ist ein Raster aus Zellen, Tausende davon an denselben Leitungen. Jede Zelle hat eine Auswahlleitung vom Decoder; nur die ausgewählte Zelle reagiert.",
+        ["To store, a cell needs to be selected and told to write. To read, a selected cell puts its bit on the output, and every other cell puts out 0. Then the outputs of all the cells can simply be ORed together."] =
+            "Zum Speichern muss eine Zelle ausgewählt sein und den Befehl zum Schreiben bekommen. Zum Lesen legt eine ausgewählte Zelle ihr Bit auf den Ausgang, und jede andere Zelle gibt 0 aus. Dann lassen sich die Ausgänge aller Zellen einfach mit OR verknüpfen.",
+        ["HOLD stores D when its LOAD is 1. LOAD = SEL AND WE."] = "HOLD speichert D, wenn sein LOAD 1 ist. LOAD = SEL AND WE.",
+        ["On the way out: Q = stored bit AND SEL."] = "Auf dem Weg nach draußen: Q = gespeichertes Bit AND SEL.",
+        ["SEL = 0, WE = 1. Does the cell store D?"] = "SEL = 0, WE = 1. Speichert die Zelle D?",
+        ["A cell that isn't selected ignores the write."] = "Eine Zelle, die nicht ausgewählt ist, ignoriert das Schreiben.",
+        ["Yes"] = "Ja",
+        ["No"] = "Nein",
+        ["Why does an unselected cell output 0?"] = "Warum gibt eine nicht ausgewählte Zelle 0 aus?",
+        ["Only the selected cell's bit gets through the OR."] = "Nur das Bit der ausgewählten Zelle kommt durch das OR.",
+        ["To save power"] = "Um Strom zu sparen",
+        ["So many cells can be ORed onto one wire"] = "Damit viele Zellen per OR auf eine Leitung können",
+        ["It can't output anything else"] = "Sie kann nichts anderes ausgeben",
+        ["Random-access memory"] = "Arbeitsspeicher",
+        ["Put the last few lessons together and you have RAM: words in registers, a decoder to pick which one is written, and selectors to pick which one is read."] =
+            "Setz die letzten Lektionen zusammen, und du hast RAM: Wörter in Registern, einen Decoder, der wählt, welches geschrieben wird, und Wähler, die wählen, welches gelesen wird.",
+        ["Random access means you can reach any word in one step, just by its address, rather than waiting for it to come round."] =
+            "Wahlfreier Zugriff heißt, dass du jedes Wort in einem Schritt erreichst, einfach über seine Adresse, statt zu warten, bis es vorbeikommt.",
+        ["Reading happens straight away: change the address and Q shows the new word in the same tick. Writing happens on the tick, like every register."] =
+            "Lesen passiert sofort: Ändere die Adresse, und Q zeigt das neue Wort im selben Takt. Schreiben passiert mit dem Takt, wie bei jedem Register.",
+        ["Four REG4s, each one's D wired to D."] = "Vier REG4, das D von jedem mit D verbunden.",
+        ["DEC2 with A0, A1 and WE as its enable: each Y goes to one register's LOAD."] =
+            "DEC2 mit A0, A1 und WE als Freigabe: Jedes Y geht an das LOAD eines Registers.",
+        ["Three MUX4s read: two pick within a pair using A0, the third picks the pair using A1."] =
+            "Drei MUX4 lesen: Zwei wählen mit A0 innerhalb eines Paars, der dritte wählt mit A1 das Paar.",
+        ["A1 A0 = 10 and WE = 1. Which word is written?"] = "A1 A0 = 10 und WE = 1. Welches Wort wird geschrieben?",
+        ["10 in binary is 2."] = "10 im Binärsystem ist 2.",
+        ["Word 1"] = "Wort 1",
+        ["Word 2"] = "Wort 2",
+        ["All of them"] = "Alle",
+        ["You write 7 to word 3 on one tick. When does Q show 7 at address 3?"] = "Du schreibst in einem Takt 7 in Wort 3. Wann zeigt Q an Adresse 3 die 7?",
+        ["Like every register, the word is stored on the tick."] = "Wie bei jedem Register wird das Wort mit dem Takt gespeichert.",
+        ["The same tick"] = "Im selben Takt",
+        ["From the next tick"] = "Ab dem nächsten Takt",
+        ["Memory you can't write"] = "Speicher, den man nicht beschreiben kann",
+        ["Some words never change: the code a computer runs when it switches on, the shapes of letters, tables of numbers. They go into ROM, read-only memory, set when the chip is made."] =
+            "Manche Wörter ändern sich nie: der Code, den ein Computer beim Einschalten ausführt, die Formen von Buchstaben, Zahlentabellen. Sie kommen in ein ROM, einen Festwertspeicher, der festgelegt wird, wenn der Chip entsteht.",
+        ["A ROM is really just a truth table: for each address it gives a word. You could build it from gates, but a ROM part lets you type the table in."] =
+            "Ein ROM ist eigentlich nur eine Wahrheitstabelle: Für jede Adresse liefert es ein Wort. Du könntest es aus Gattern bauen, aber mit einem ROM-Bauteil tippst du die Tabelle einfach ein.",
+        ["Place a ROM16x4 and double-click it to type its contents: one hex digit per address, address 0 first. Hex digits go from 0 to 9 and then A (10) to F (15)."] =
+            "Setz ein ROM16x4 und doppelklicke es, um seinen Inhalt einzutippen: eine Hex-Ziffer pro Adresse, Adresse 0 zuerst. Hex-Ziffern gehen von 0 bis 9 und dann von A (10) bis F (15).",
+        ["The digits of π are 3141592653589793. All of them are below 10, so each is one hex digit."] =
+            "Die Ziffern von π sind 3141592653589793. Alle sind kleiner als 10, also ist jede eine Hex-Ziffer.",
+        ["The ROM shows its contents on the part, with the word at the current address lit."] =
+            "Das ROM zeigt seinen Inhalt auf dem Bauteil, und das Wort an der aktuellen Adresse leuchtet.",
+        ["What does a ROM do with the word on its input?"] = "Was macht ein ROM mit dem Wort an seinem Eingang?",
+        ["A ROM only has an address input. Its words are fixed."] = "Ein ROM hat nur einen Adresseingang. Seine Wörter stehen fest.",
+        ["Stores it"] = "Speichert es",
+        ["Nothing: its input is an address"] = "Nichts: Sein Eingang ist eine Adresse",
+        ["Adds it"] = "Addiert es",
+        ["Which hex digit stands for 12?"] = "Welche Hex-Ziffer steht für 12?",
+        ["A is 10, B is 11, C is 12."] = "A ist 10, B ist 11, C ist 12.",
+        ["Last in, first out"] = "Zuletzt hinein, zuerst hinaus",
+        ["A stack works like a pile of plates: you put new ones on top and take from the top. Programs use one to remember where they came from and what they were doing."] =
+            "Ein Stack funktioniert wie ein Tellerstapel: Neue kommen oben drauf, und genommen wird von oben. Programme benutzen einen, um sich zu merken, woher sie kamen und was sie gerade taten.",
+        ["This stack is built from registers in a row. On a push every word moves one place down and D goes in on top. On a pop every word moves one place up and the top one is gone."] =
+            "Dieser Stack besteht aus Registern in einer Reihe. Bei PUSH rückt jedes Wort einen Platz nach unten, und D kommt oben hinein. Bei POP rückt jedes Wort einen Platz nach oben, und das oberste ist weg.",
+        ["Every register's LOAD is PUSH OR POP: they all move together."] = "Das LOAD jedes Registers ist PUSH OR POP: Sie bewegen sich alle zusammen.",
+        ["In front of each register, a MUX4 with PUSH on SEL picks the neighbour above (on a push) or below (on a pop)."] =
+            "Vor jedem Register wählt ein MUX4 mit PUSH an SEL den Nachbarn darüber (bei PUSH) oder darunter (bei POP).",
+        ["The top register takes D on a push. The bottom one takes nothing on a pop: leave that MUX4 input unwired and it reads 0."] =
+            "Das oberste Register nimmt bei PUSH das D. Das unterste nimmt bei POP nichts: Lass diesen MUX4-Eingang unverbunden, dann liest er 0.",
+        ["Push 3, push 8, pop. What's on top?"] = "PUSH 3, PUSH 8, POP. Was liegt oben?",
+        ["8 came off with the pop, so 3 is on top again."] = "Die 8 ging mit dem POP weg, also liegt wieder die 3 oben.",
+        ["What happens to the bottom word when you push onto a full stack?"] =
+            "Was passiert mit dem untersten Wort, wenn du auf einen vollen Stack PUSH machst?",
+        ["Everything moves down one place, and the bottom word falls off."] = "Alles rückt einen Platz nach unten, und das unterste Wort fällt heraus.",
+        ["It's lost"] = "Es geht verloren",
+        ["It moves to the top"] = "Es rückt nach oben",
+        ["The push is ignored"] = "Das PUSH wird ignoriert",
+        ["First in, first out"] = "Zuerst hinein, zuerst hinaus",
+        ["A queue keeps words in the order they arrived: keyboard presses, print jobs, parcels. The oldest one is served first."] =
+            "Eine Warteschlange hält Wörter in der Reihenfolge, in der sie ankamen: Tastendrücke, Druckaufträge, Pakete. Das älteste wird zuerst bedient.",
+        ["Moving every word on each pop would work, but there's a cheaper way: leave the words where they are and move two pointers instead. The write pointer says where the next word goes; the read pointer says where the front is."] =
+            "Bei jedem POP jedes Wort zu verschieben würde gehen, aber es geht günstiger: Lass die Wörter, wo sie sind, und bewege stattdessen zwei Zeiger. Der Schreibzeiger sagt, wohin das nächste Wort kommt; der Lesezeiger sagt, wo vorne ist.",
+        ["Both pointers count up and wrap around from 3 to 0, chasing each other round the four registers like hands on a clock."] =
+            "Beide Zeiger zählen hoch und springen von 3 zurück auf 0. Sie jagen einander rund um die vier Register wie die Zeiger einer Uhr.",
+        ["Two COUNT2s are the pointers: one counts pushes, the other pops."] = "Zwei COUNT2 sind die Zeiger: Einer zählt die PUSHs, der andere die POPs.",
+        ["DEC2 with the write pointer as address and PUSH as enable picks the register that stores D."] =
+            "DEC2 mit dem Schreibzeiger als Adresse und PUSH als Freigabe wählt das Register, das D speichert.",
+        ["Three MUX4s with the read pointer's bits pick FRONT, just like reading RAM."] =
+            "Drei MUX4 mit den Bits des Lesezeigers wählen FRONT, genau wie beim Lesen von RAM.",
+        ["Push 4, push 9, pop. What's at the front?"] = "PUSH 4, PUSH 9, POP. Was steht vorne?",
+        ["4 came in first, so it left first."] = "Die 4 kam zuerst, also ging sie zuerst.",
+        ["What does a pop change?"] = "Was ändert ein POP?",
+        ["The words stay where they are; only the front moves on."] = "Die Wörter bleiben, wo sie sind; nur vorne rückt weiter.",
+        ["Every register"] = "Jedes Register",
+        ["Only the read pointer"] = "Nur den Lesezeiger",
+        ["The write pointer"] = "Den Schreibzeiger",
+        ["Remembering what you used"] = "Sich merken, was man benutzt hat",
+        ["Big memories are slow, and programs tend to use the same addresses over and over. So chips keep a small, fast cache that remembers recently used addresses and their words."] =
+            "Große Speicher sind langsam, und Programme benutzen meist immer wieder dieselben Adressen. Deshalb haben Chips einen kleinen, schnellen Cache, der sich kürzlich benutzte Adressen und ihre Wörter merkt.",
+        ["Before a read, the cache checks: do I have this address? If yes, that's a hit and the slow memory isn't needed. The check compares the address with the one stored, bit by bit."] =
+            "Vor dem Lesen prüft der Cache: Habe ich diese Adresse? Wenn ja, ist das ein Treffer, und der langsame Speicher wird nicht gebraucht. Die Prüfung vergleicht die Adresse Bit für Bit mit der gespeicherten.",
+        ["A cache also needs to know whether it holds anything at all. That's the valid bit: it starts at 0 and goes to 1 the first time something is stored."] =
+            "Ein Cache muss auch wissen, ob er überhaupt etwas hält. Das ist das Gültig-Bit: Es startet bei 0 und wird 1, sobald zum ersten Mal etwas gespeichert wird.",
+        ["A REG4 stores A on FILL. A HOLD with its D wired to HIGH stores 1 on FILL: that's the valid bit."] =
+            "Ein REG4 speichert A bei FILL. Ein HOLD, dessen D an HIGH hängt, speichert bei FILL eine 1: Das ist das Gültig-Bit.",
+        ["Two 4-bit numbers are equal when every pair of bits is equal: XNOR each pair, then AND the four results."] =
+            "Zwei 4-Bit-Zahlen sind gleich, wenn jedes Bitpaar gleich ist: XNOR für jedes Paar, dann die vier Ergebnisse mit AND verknüpfen.",
+        ["HIT = equal AND valid."] = "HIT = gleich AND gültig.",
+        ["The cache was filled with address 5. Now A = 5. Is it a hit?"] = "Der Cache wurde mit Adresse 5 gefüllt. Jetzt ist A = 5. Ist das ein Treffer?",
+        ["The stored address matches, and the valid bit is set."] = "Die gespeicherte Adresse passt, und das Gültig-Bit ist gesetzt.",
+        ["Nothing was ever stored and A = 0. Why is it not a hit?"] = "Es wurde nie etwas gespeichert und A = 0. Warum ist das kein Treffer?",
+        ["The tag register reads 0 too, so only the valid bit tells them apart."] =
+            "Das Tag-Register liest auch 0, also unterscheidet nur das Gültig-Bit die beiden Fälle.",
+        ["The valid bit is still 0"] = "Das Gültig-Bit ist noch 0",
+        ["0 can't be cached"] = "0 kann nicht gecacht werden",
+        ["The tag is wrong"] = "Das Tag ist falsch",
     };
 }

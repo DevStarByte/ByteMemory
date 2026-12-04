@@ -332,6 +332,7 @@ public sealed class GameScreen : UserControl
         Achievements.Evaluate(save);
         if (saved.Uses.Count > 0) Achievements.Unlock(save, "chipception");
         if (saved.StateBits > 0 || saved.Live) Achievements.Unlock(save, "total-recall");
+        if (saved.Live) Achievements.Unlock(save, "mass-storage");
         ShowResult(true, existed ? Loc.F("{0} updated", current.Title) : Loc.F("{0} saved", current.Title),
             existed
                 ? Loc.F("Every board and chip that uses it now runs the new version. It costs {0} cr per part.", cost)
@@ -542,6 +543,7 @@ public sealed class GameScreen : UserControl
     readonly TextBox noteBox = new() { Width = 280, MaxLength = 200, PlaceholderText = Loc.T("Type a note, Enter to finish") };
     readonly Border noteEditor = new();
     Note? editingNote;
+    Node? editingRom;
 
     /// <summary>A text box that floats over the note being edited.</summary>
     Control BuildNoteEditor()
@@ -557,6 +559,20 @@ public sealed class GameScreen : UserControl
         };
         noteBox.LostFocus += (_, _) => FinishNote(true);
         canvas.PartOpened += type => PartOpened?.Invoke(type);
+        canvas.RomEditRequested += rom =>
+        {
+            editingRom = rom;
+            var p = canvas.ToScreen(rom.X, rom.Y);
+            noteEditor.Margin = new Thickness(Math.Max(8, p.X), Math.Max(8, p.Y), 0, 0);
+            noteBox.Text = rom.Data ?? "";
+            noteBox.PlaceholderText = Loc.T("16 hex digits, address 0 first");
+            noteEditor.IsVisible = true;
+            Dispatcher.UIThread.Post(() =>
+            {
+                noteBox.Focus();
+                noteBox.SelectAll();
+            }, DispatcherPriority.Background);
+        };
         canvas.NoteEditRequested += note =>
         {
             editingNote = note;
@@ -575,6 +591,15 @@ public sealed class GameScreen : UserControl
 
     void FinishNote(bool keep)
     {
+        if (editingRom is { } rom)
+        {
+            editingRom = null;
+            noteEditor.IsVisible = false;
+            noteBox.PlaceholderText = Loc.T("Type a note, Enter to finish");
+            if (keep) canvas.SetRomData(rom, noteBox.Text ?? "");
+            canvas.Focus();
+            return;
+        }
         if (editingNote is not { } note) return;
         editingNote = null;
         noteEditor.IsVisible = false;

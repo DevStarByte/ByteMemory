@@ -20,16 +20,25 @@ public static class Achievements
         s => Career.Credits(s) >= Career.Ranks[index].Credits,
         s => (Math.Min(Career.Credits(s), Career.Ranks[index].Credits), Career.Ranks[index].Credits));
 
+    /// <summary>Finishing every lesson of a tutorial chapter.</summary>
+    static Achievement Chapter(string id, string title, string description, string icon, string chapter) =>
+        new(id, title, description, icon, s => Career.Lessons.Where(l => l.Chapter == chapter).All(l => s.Completed.Contains(l.Id)),
+            s => (Career.Lessons.Count(l => l.Chapter == chapter && s.Completed.Contains(l.Id)), Career.Lessons.Count(l => l.Chapter == chapter)));
+
     public static readonly Achievement[] All =
     [
         // Progress
         new("first-light", "First light", "Build your first gate: finish the Inverter lesson.", "target", s => Done(s, "not")),
         new("graduate", "Graduate", "Finish the basics tutorial.", "layers", s => Career.TutorialDone(s.Completed),
             s => (Career.Lessons.Count(l => l.Chapter == "Basics" && s.Completed.Contains(l.Id)), Career.Lessons.Count(l => l.Chapter == "Basics"))),
-        new("total-memory", "Elephant", "Finish the Memory chapter.", "clock", s => Career.Lessons.Where(l => l.Chapter == "Memory").All(l => s.Completed.Contains(l.Id)),
-            s => (Career.Lessons.Count(l => l.Chapter == "Memory" && s.Completed.Contains(l.Id)), Career.Lessons.Count(l => l.Chapter == "Memory"))),
+        Chapter("total-latches", "Flip-flopper", "Finish the Latches chapter.", "clock", "Latches"),
+        Chapter("total-memory", "Elephant", "Finish the Memory chapter.", "clock", "Memory"),
+        Chapter("total-ram", "Random access", "Finish the Addresses chapter and build your own RAM.", "layers", "Addresses"),
+        Chapter("total-structures", "Well organised", "Finish the Structures chapter.", "layers", "Structures"),
         new("bitsy", "Production run", "Finish every job for Bitsy Robotics.", "star", s => Career.Story.Where(l => l.Client == "Bitsy Robotics").All(l => s.Completed.Contains(l.Id)),
             s => (Career.Story.Count(l => l.Client == "Bitsy Robotics" && s.Completed.Contains(l.Id)), Career.Story.Count(l => l.Client == "Bitsy Robotics"))),
+        new("cellar", "In production", "Deliver the cache module for Cellar Memory.", "star", s => Career.Story.Where(l => l.Finale).All(l => s.Completed.Contains(l.Id)),
+            s => (Career.Story.Count(l => l.Client == "Cellar Memory" && s.Completed.Contains(l.Id)), Career.Story.Count(l => l.Client == "Cellar Memory"))),
         new("payroll", "On the payroll", "Deliver your first contract.", "briefcase", s => Delivered(s) >= 1),
         new("contractor", "Contractor", "Deliver 10 contracts.", "briefcase", s => Delivered(s) >= 10, s => (Math.Min(Delivered(s), 10), 10)),
         new("completionist", "Completionist", "Deliver every contract.", "check", s => Delivered(s) == Career.Contracts.Count(),
@@ -38,7 +47,6 @@ public static class Achievements
         Rank("rank-engineer", 2),
         Rank("rank-senior", 3),
         Rank("rank-architect", 4),
-
 
         // Skill
         new("under-budget", "Thrifty", "Deliver a contract with parts costing at most a tenth of its fee.", "banknote"),
@@ -56,6 +64,7 @@ public static class Achievements
             s => (Math.Min(s.CustomChips.Count, 5), 5)),
         new("chipception", "Chip off the old block", "Save a custom chip that contains another custom chip.", "boxes"),
         new("total-recall", "Total recall", "Save a custom chip with memory inside.", "clock"),
+        new("mass-storage", "Mass storage", "Save a custom chip with more than 6 bits of memory inside.", "boxes"),
         new("pass-it-on", "Pass it on", "Copy a board as a share code.", "share-2"),
         new("borrowed", "Borrowed brilliance", "Import a board from a share code.", "download"),
         new("margin-notes", "Margin notes", "Write a note on a board.", "pencil"),

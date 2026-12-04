@@ -150,6 +150,8 @@ public sealed class CircuitCanvas : Control
     public event Action<Note>? NoteEditRequested;
     /// <summary>A part was double-clicked: show what's inside it.</summary>
     public event Action<string>? PartOpened;
+    /// <summary>A ROM was double-clicked on an editable board: edit its contents.</summary>
+    public event Action<Node>? RomEditRequested;
     /// <summary>A board shown only to look at (inside a part): locked, but it can still be panned.</summary>
     public bool ViewOnly { get; set; }
 
@@ -641,6 +643,17 @@ public sealed class CircuitCanvas : Control
         Changed();
     }
 
+    /// <summary>Sets a ROM's contents: hex digits only, one per address, at most 16.</summary>
+    public void SetRomData(Node rom, string text)
+    {
+        var digits = new string(text.ToUpperInvariant().Where(Uri.IsHexDigit).Take(16).ToArray());
+        string? data = digits.Length == 0 ? null : digits;
+        if (data == rom.Data) return;
+        Record();
+        rom.Data = data;
+        Changed();
+    }
+
     /// <summary>Removes a note that was added but never given any text (no undo step).</summary>
     public void DiscardEmptyNote(Note note)
     {
@@ -805,7 +818,8 @@ public sealed class CircuitCanvas : Control
             && HitNode(ToWorld(pt.Position)) is { IsIO: false } opened)
         {
             drag = DragMode.None;
-            PartOpened?.Invoke(opened.Type);
+            if (opened.Type == Library.Rom && !Locked) RomEditRequested?.Invoke(opened);
+            else PartOpened?.Invoke(opened.Type);
             return;
         }
         if (Locked)
@@ -1423,7 +1437,8 @@ public sealed class CircuitCanvas : Control
             ctx.DrawLine(outPen, so, new Point(o.X - 5, so.Y));
             if (Math.Abs(so.Y - o.Y) > 0.5) ctx.DrawLine(outPen, new Point(o.X - 5, so.Y), new Point(o.X - 5, o.Y));
         }
-        Symbols.Draw(ctx, n.Type, sym, symPen, fill);
+        if (n.Type is "RAM16x4" || n.Type == Library.Rom) DrawWords(ctx, n, ghost);
+        else Symbols.Draw(ctx, n.Type, sym, symPen, fill);
 
         // Pin names: above the lead for gates (schematic style), beside the pad for blocks.
         for (int i = 0; i < spec.Inputs.Length; i++)
@@ -1437,6 +1452,23 @@ public sealed class CircuitCanvas : Control
             var p = PinPos(n, i, true);
             var t = Text(spec.Outputs[i].ToLowerInvariant(), MonoMedium, 9.5, Tokens.TextMuted);
             ctx.DrawText(t, spec.IsGate ? new Point(p.X - 9 - t.Width, p.Y - t.Height - 1) : new Point(p.X - 9 - t.Width, p.Y - t.Height / 2));
+        }
+    }
+
+    /// <summary>A RAM's or ROM's 16 words as a 4×4 grid of hex digits, the addressed one lit.</summary>
+    void DrawWords(DrawingContext ctx, Node n, bool ghost)
+    {
+        long ram = State.TryGetValue(n.Id, out var s) ? s : 0;
+        int address = ghost || !Reached(n) ? -1 : (int)InValue(n, 0);
+        var r = NodeRect(n);
+        double cell = 13, x0 = r.Center.X - cell * 2, y0 = r.Y + HeaderH + (r.Height - HeaderH - cell * 4) / 2;
+        for (int a = 0; a < 16; a++)
+        {
+            int word = n.Type == Library.Rom ? Library.RomWord(n.Data, a) : (int)(ram >> 4 * a) & 15;
+            var t = Text(word.ToString("X"), MonoMedium, 11, a == address ? Tokens.Accent : word != 0 ? Tokens.TextPrimary : Tokens.TextMuted);
+            var at = new Point(x0 + (a % 4) * cell + (cell - t.Width) / 2, y0 + (a / 4) * cell + (cell - t.Height) / 2);
+            if (a == address) ctx.FillRectangle(Tokens.AccentMuted, new Rect(x0 + (a % 4) * cell, y0 + (a / 4) * cell, cell, cell));
+            ctx.DrawText(t, at);
         }
     }
 

@@ -89,8 +89,8 @@ static partial class De_
         ["Each tutorial lesson turns the circuit you built into a chip in your parts bar, so you build on your own earlier work."] =
             "Jede Tutorial-Lektion macht aus deiner Schaltung einen Chip in deiner Bauteilleiste, so baust du auf deiner eigenen früheren Arbeit auf.",
         ["Memory and the clock"] = "Speicher und Takt",
-        ["After the basics, the Memory chapter adds REG, a part that remembers. Clocked boards run in ticks: each tick the logic settles, then every memory part stores its input. Use Step and Play on the board to run the clock, and the timing diagram to check every tick. For the brave: CLK gives you the bare clock signal, so you can build memory yourself from NAND gates wired in loops."] =
-            "Nach den Grundlagen bringt das Kapitel Speicher REG, ein Bauteil, das sich etwas merkt. Getaktete Platinen laufen in Takten: In jedem Takt stabilisiert sich die Logik, dann speichert jedes Speicherbauteil seinen Eingang. Mit Schritt und Abspielen auf der Platine lässt du den Takt laufen, und im Zeitdiagramm prüfst du jeden Takt. Für Mutige: CLK liefert das nackte Taktsignal, damit kannst du Speicher selbst aus NAND-Gattern in Schleifen bauen.",
+        ["After the basics, memory is built layer by layer: latches from gates wired in loops, then the flip-flop that becomes REG, registers, RAM and ROM, stacks, queues and a cache. Each chapter opens when the one before it is done. Clocked boards run in ticks: each tick the logic settles, then every memory part stores its input. Use Step and Play on the board to run the clock, and the timing diagram to check every tick. Double-click a ROM to type its contents."] =
+            "Nach den Grundlagen baust du Speicher Schicht für Schicht auf: Latches aus Gattern in Schleifen, dann das Flipflop, aus dem REG wird, Register, RAM und ROM, Stacks, Warteschlangen und einen Cache. Jedes Kapitel öffnet sich, wenn das vorige geschafft ist. Getaktete Platinen laufen in Takten: In jedem Takt stabilisiert sich die Logik, dann speichert jedes Speicherbauteil seinen Eingang. Mit Schritt und Abspielen auf der Platine lässt du den Takt laufen, und im Zeitdiagramm prüfst du jeden Takt. Doppelklick auf ein ROM, um seinen Inhalt einzutippen.",
         ["Chip workshop"] = "Chip-Werkstatt",
         ["After the tutorial you can design your own parts: name a chip, pick its pins, build what's inside and save it. Your chips show up in the parts bar for contracts and the sandbox, priced at what their insides cost. Chips can hold memory too, as much as you like: a whole RAM bank fits in one chip."] =
             "Nach dem Tutorial kannst du eigene Bauteile entwerfen: Gib einem Chip einen Namen, wähle seine Pins, baue sein Inneres und speichere ihn. Deine Chips erscheinen in der Bauteilleiste für Aufträge und die Sandbox, zum Preis ihres Innenlebens. Chips können auch Speicher enthalten, so viel du willst: Eine ganze RAM-Bank passt in einen Chip.",
@@ -147,7 +147,6 @@ static partial class De_
         ["Fee"] = "Honorar",
         ["Your best profit"] = "Dein bester Gewinn",
         ["Rebuild it cheaper"] = "Günstiger neu bauen",
-        ["Accept contract"] = "Auftrag annehmen",
         ["Decline offer"] = "Angebot ablehnen",
         ["Back to the board"] = "Zurück zur Tafel",
 
@@ -193,7 +192,6 @@ static partial class De_
             "Lerne das Handwerk, indem du die Grundchips selbst baust. Jede Lektion fügt ihren Chip zu deinen Bauteilen hinzu. Schaffst du alle, schicken dir Kunden Aufträge.",
         ["Lessons"] = "Lektionen",
         ["Basics"] = "Grundlagen",
-        ["{0} (after the basics)"] = "{0} (nach den Grundlagen)",
         ["Contract board"] = "Auftragstafel",
         ["Featured"] = "Empfohlen",
         ["Offers"] = "Angebote",

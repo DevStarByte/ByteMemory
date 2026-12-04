@@ -123,7 +123,7 @@ public sealed class CareerScreen : UserControl
                 if (lessons[i].Chapter != chapter)
                 {
                     chapter = lessons[i].Chapter;
-                    cards = Section(chapter == "Basics" ? Loc.T("Basics") : Loc.F("{0} (after the basics)", Loc.T(chapter!)));
+                    cards = Section(Loc.T(chapter!));
                 }
                 var card = LessonCard(lessons[i], i);
                 if (card.IsEnabled) fallback ??= card;

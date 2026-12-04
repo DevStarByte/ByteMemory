@@ -26,7 +26,7 @@ public static class Career
 
     public static Level ById(string id) => Library.Levels.First(l => l.Id == id);
 
-    /// <summary>The basics chapter is the tutorial: finishing it opens contracts, the workshop and the memory chapter.</summary>
+    /// <summary>The basics chapter is the tutorial: finishing it opens contracts, the workshop and the Latches chapter.</summary>
     public static bool TutorialDone(ISet<string> completed) =>
         Lessons.Where(l => l.Chapter == "Basics").All(l => completed.Contains(l.Id));
 
@@ -154,12 +154,12 @@ public static class Career
             case LevelKind.Workshop:
                 return true;
             case LevelKind.Lesson:
-                // Lessons go in order within a chapter; the later chapters (Memory and on) each open
-                // once the basics are done, so they can be played in either order.
+                // Lessons go in order within a chapter, and each chapter opens once the one before it is
+                // done: memory is built up layer by layer, latches to RAM.
                 var chapter = Lessons.Where(l => l.Chapter == level.Chapter).ToList();
                 int i = chapter.IndexOf(level);
                 if (i > 0) return completed.Contains(chapter[i - 1].Id);
-                return level.Chapter == "Basics" || TutorialDone(completed);
+                return PreviousChapter(level.Chapter) is not { } before || Lessons.Where(l => l.Chapter == before).All(l => completed.Contains(l.Id));
             default:
                 if (completed.Contains(level.Id)) return true;
                 if (!TutorialDone(completed) || Credits(save) < level.MinCredits) return false;
@@ -167,13 +167,21 @@ public static class Career
         }
     }
 
+    /// <summary>The chapter that comes before <paramref name="chapter"/>, null for the first one.</summary>
+    public static string? PreviousChapter(string chapter)
+    {
+        var order = Lessons.Select(l => l.Chapter).Distinct().ToList();
+        int k = order.IndexOf(chapter);
+        return k > 0 ? order[k - 1] : null;
+    }
+
     /// <summary>Why a level is still locked, in the player's words.</summary>
     public static string LockReason(Level level, SaveGame save)
     {
         var completed = save.Completed;
         if (level.Kind == LevelKind.Lesson)
-            return level.Chapter != "Basics" && level == Lessons.First(l => l.Chapter == level.Chapter)
-                ? Loc.T("Finish the basics first.")
+            return PreviousChapter(level.Chapter) is { } before && level == Lessons.First(l => l.Chapter == level.Chapter)
+                ? before == "Basics" ? Loc.T("Finish the basics first.") : Loc.F("Finish the {0} chapter first.", Loc.T(before))
                 : Loc.T("Finish the previous lesson first.");
         if (!TutorialDone(completed)) return Loc.T("Finish the tutorial to open the contract board.");
         if (Credits(save) < level.MinCredits) return Loc.F("Requires the rank {0}.", Loc.T(RankFor(level.MinCredits).Title));

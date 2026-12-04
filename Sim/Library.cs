@@ -44,6 +44,13 @@ public static class Library
                 StateBits = 1, Next = (i, s) => i[1] ? (i[0] ? 1 : 0) : s, Eval = _ => [false] },
         new() { Name = "COUNT2", Summary = "Memory: a 2-bit counter. On each tick where EN is 1, Q1 Q0 counts up by one (0, 1, 2, 3, then back to 0).", Cost = 16, Inputs = ["EN"], Outputs = ["Q0", "Q1"], Category = ChipCategory.Memory,
                 StateBits = 2, Next = (i, s) => i[0] ? s + 1 : s, Eval = _ => [false, false] },
+        new() { Name = "DEC2", Summary = "Address decoder: the output Y numbered by A1 A0 is 1, the other three are 0. With EN at 0, all four are 0.", Cost = 20,
+                Inputs = ["A0", "A1", "EN"], Outputs = ["Y0", "Y1", "Y2", "Y3"], Category = ChipCategory.Routing,
+                Eval = i => { int a = N(i, 0, 2); return [i[2] && a == 0, i[2] && a == 1, i[2] && a == 2, i[2] && a == 3]; } },
+        // Shared with ByteCPU: same name, pins and cost.
+        new() { Name = "MUX4", Summary = "A 4-bit switch: O follows A when SEL is 0, and B when SEL is 1.", Cost = 24,
+                Inputs = ["SEL", "A", "B"], InWidths = [1, 4, 4], Outputs = ["O"], OutWidths = [4],
+                Eval = i => B4(i[0] ? N(i, 5, 4) : N(i, 1, 4), 4), Category = ChipCategory.Routing },
         // Shared with ByteCPU: same name, pins and cost.
         new() { Name = "REG4", Summary = "Memory: a 4-bit register. On a tick where LOAD is 1, stores D. Q shows what's stored.", Cost = 40,
                 Inputs = ["D", "LOAD"], InWidths = [4, 1], Outputs = ["Q"], OutWidths = [4], Category = ChipCategory.Memory,
@@ -54,7 +61,7 @@ public static class Library
                 Next = (i, s) => i[8] ? s & ~(0xFL << 4 * N(i, 0, 4)) | (long)N(i, 4, 4) << 4 * N(i, 0, 4) : s,
                 StateEval = (i, s) => Nibble((int)(s >> 4 * N(i, 0, 4)) & 15), Eval = _ => new bool[4] },
         // Its contents are set on the board (Node.Data), so the evaluator reads them itself.
-        new() { Name = Rom, Summary = "Read-only memory: 16 addresses of 4 bits each, set on the board. Q shows what's stored at address A. Right-click it to edit its contents.", Cost = 120,
+        new() { Name = Rom, Summary = "Read-only memory: 16 addresses of 4 bits each, set on the board. Q shows what's stored at address A. Double-click it to edit its contents.", Cost = 120,
                 Inputs = ["A"], InWidths = [4], Outputs = ["Q"], OutWidths = [4], Category = ChipCategory.Memory, Eval = _ => new bool[4] },
         // The clock itself, for building memory from NAND gates. The evaluator drives its output.
         new() { Name = "CLK", Summary = "The clock signal: 0 while the logic settles, then a short pulse of 1 on every tick. With it, NAND gates wired in loops can remember, just like a REG.", Cost = 1,
@@ -85,7 +92,139 @@ public static class Library
     public static int RomWord(string? data, int address) =>
         data is not null && address < data.Length && Uri.IsHexDigit(data[address]) ? Convert.ToInt32(data[address].ToString(), 16) : 0;
 
-    static bool[] Nibble(int v) => [Bit(v, 0), Bit(v, 1), Bit(v, 2), Bit(v, 3)];
+    static bool[] Nibble(int v) => B4(v, 4);
+
+    static bool[] B4(int v, int count) => Enumerable.Range(0, count).Select(b => Bit(v, b)).ToArray();
+
+    /// <summary>A 0/1 pattern, one character per tick.</summary>
+    static int[] P(string bits) => bits.Select(c => c - '0').ToArray();
+
+    /// <summary>Word <paramref name="k"/> of a state that packs 4-bit words, word 0 in the low bits.</summary>
+    static int W4(long s, int k) => (int)(s >> 4 * k) & 15;
+    static long Put(long s, int k, int v) => s & ~(15L << 4 * k) | (long)(v & 15) << 4 * k;
+
+    /// <summary>
+    /// A clocked test from one column of values per input terminal (a bus terminal's values are numbers) and
+    /// a reference model: given this tick's terminal values and the state, it returns the output terminals'
+    /// values and the next state.
+    /// </summary>
+    static SequenceTest Run(int[] inWidths, int[] outWidths, int[][] cols, Func<int[], long, (int[] Out, long Next)> model)
+    {
+        int ticks = cols[0].Length;
+        var ins = new bool[ticks][];
+        var exp = new bool[ticks][];
+        long state = 0;
+        for (int t = 0; t < ticks; t++)
+        {
+            var v = cols.Select(c => c[t]).ToArray();
+            ins[t] = Flat(v, inWidths);
+            (var outs, state) = model(v, state);
+            exp[t] = Flat(outs, outWidths);
+        }
+        return new SequenceTest(ins, exp);
+    }
+
+    static bool[] Flat(int[] values, int[] widths) => values.SelectMany((v, k) => B4(v, widths[k])).ToArray();
+
+    /// <summary>A clocked test from packed input rows (input 0 is the low bit), as in ByteCPU.</summary>
+    static SequenceTest Ticks(int inputs, long[] rows, Func<bool[], int, (bool[] Out, int Next)> model)
+    {
+        var ins = new bool[rows.Length][];
+        var exp = new bool[rows.Length][];
+        int state = 0;
+        for (int t = 0; t < rows.Length; t++)
+        {
+            ins[t] = Evaluator.Row(rows[t], inputs);
+            (exp[t], state) = model(ins[t], state);
+        }
+        return new SequenceTest(ins, exp);
+    }
+
+    /// <summary>
+    /// Test cases for a level with too many inputs to try them all: the <paramref name="must"/> rows (edge
+    /// cases worth checking every time), then random rows up to <paramref name="count"/>. The seed keeps the
+    /// cases the same on every run (and the same as in ByteCPU).
+    /// </summary>
+    static long[] Cases(int inputs, int count, int seed, params long[] must)
+    {
+        var rows = new List<long>(must.Distinct());
+        ulong x = (ulong)seed;
+        long space = 1L << inputs;
+        while (rows.Count < Math.Min(count, space))
+        {
+            // SplitMix64: fixed here so the cases never change with the .NET version.
+            ulong z = x += 0x9E3779B97F4A7C15;
+            z = (z ^ (z >> 30)) * 0xBF58476D1CE4E5B9;
+            z = (z ^ (z >> 27)) * 0x94D049BB133111EB;
+            long r = (long)((z ^ (z >> 31)) % (ulong)space);
+            if (!rows.Contains(r)) rows.Add(r);
+        }
+        return rows.ToArray();
+    }
+
+    const string PiDigits = "3141592653589793", BootCode = "1BADB002C0FFEE42";
+    static readonly int[] MonthExtra = [0, 3, 0, 3, 2, 3, 2, 3, 3, 2, 3, 2, 3, 0, 0, 0];
+
+    /// <summary>
+    /// A queue of 4 words: words in the low 16 bits, the write pointer in bits 16-17 and the read pointer in
+    /// bits 18-19. v is D, PUSH, POP; the output is the word at the front.
+    /// </summary>
+    static (int[] Out, long Next) Queue(int[] v, long s)
+    {
+        int w = (int)(s >> 16) & 3, r = (int)(s >> 18) & 3;
+        long mem = s & 0xFFFF;
+        int front = W4(mem, r);
+        if (v[1] == 1) { mem = Put(mem, w, v[0]); w = (w + 1) & 3; }
+        if (v[2] == 1) r = (r + 1) & 3;
+        return ([front], mem | (long)w << 16 | (long)r << 18);
+    }
+
+    /// <summary>The parcel queue: <see cref="Queue"/> that shows 0 and EMPTY when nothing is waiting.</summary>
+    static (int[] Out, long Next) Parcels(int[] v, long s)
+    {
+        bool empty = ((s >> 16) & 3) == ((s >> 18) & 3);
+        var (front, next) = Queue(v, s);
+        return ([empty ? 0 : front[0], empty ? 1 : 0], next);
+    }
+
+    /// <summary>The undo history: a 4-word stack (low 16 bits) and which places hold something (bits 16-19).</summary>
+    static (int[] Out, long Next) Undo(int[] v, long s)
+    {
+        long data = s & 0xFFFF, used = s >> 16;
+        var outs = new[] { W4(data, 0), (int)used & 1 };
+        if (v[1] == 1) { data = (data << 4 | (long)v[0]) & 0xFFFF; used = (used << 1 | 1) & 15; }
+        else if (v[2] == 1) { data >>= 4; used >>= 1; }
+        return (outs, data | used << 16);
+    }
+
+    /// <summary>
+    /// The lap log: 16 words in the state, plus a write pointer kept by the model itself (the test logs few
+    /// enough laps that the model only ever runs once per test, in order).
+    /// </summary>
+    static Func<int[], long, (int[] Out, long Next)> LapLog()
+    {
+        int pointer = 0;
+        return (v, s) =>
+        {
+            int address = v[1] == 1 ? pointer : v[2];
+            var outs = new[] { W4(s, address) };
+            if (v[1] == 1) { s = Put(s, pointer, v[0]); pointer = (pointer + 1) & 15; }
+            return (outs, s);
+        };
+    }
+
+    /// <summary>
+    /// The two-line cache: each line is 8 bits (tag in bits 0-2, valid in bit 3, word in bits 4-7), line 0
+    /// in the low byte. v is A, D, FILL.
+    /// </summary>
+    static (int[] Out, long Next) Cache(int[] v, long s)
+    {
+        int line = v[0] & 1, tag = v[0] >> 1;
+        int bits = (int)(s >> 8 * line) & 0xFF;
+        bool hit = (bits & 8) != 0 && (bits & 7) == tag;
+        if (v[2] == 1) s = s & ~(0xFFL << 8 * line) | (long)(tag | 8 | v[1] << 4) << 8 * line;
+        return ([hit ? 1 : 0, hit ? bits >> 4 : 0], s);
+    }
 
     static int N(bool[] i, int from, int count)
     {
@@ -131,11 +270,21 @@ public static class Library
             Inputs = ["A0", "A1", "A2", "B0", "B1", "B2"], Outputs = ["EQ"], Spec = Chips["EQ3"].Eval,
             Description = "EQ is 1 when the 3-bit numbers A and B are equal.\n\nTwo bits are equal when they are NOT different. Finish this and the contract board opens." },
 
-        // ---------- Memory chapter: clocked circuits ----------
-        new() { Id = "m-delay", Kind = LevelKind.Lesson, Chapter = "Memory", Title = "Delay line",
-            Inputs = ["IN"], Outputs = ["OUT"],
-            Sequence = Seq(["0110100111010010"], (i, s) => ([s == 1], i[0] ? 1 : 0)),
-            Description = "Until now every circuit answered instantly. Real chips also remember.\n\nThis board runs on a clock. On every tick the logic settles, then each REG stores what's on its D input and shows it on Q until the next tick.\n\nMake OUT show what IN was one tick ago.\n\nFeeling brave? Skip the REG: the CLK part hands you the clock signal, and NAND gates wired in loops can hold a bit. Two latches in a row, one open while CLK is 0 and one while it is 1, make a flip-flop." },
+        // ---------- Latches chapter: memory from gates wired in loops ----------
+        new() { Id = "l-sr", Kind = LevelKind.Lesson, Chapter = "Latches", Title = "SR latch",
+            Inputs = ["S", "R"], Outputs = ["Q"],
+            Sequence = Run([1, 1], [1], [P("0100000100010000"), P("0001100000000110")], (v, s) => { long q = v[0] == 1 ? 1 : v[1] == 1 ? 0 : s; return ([(int)q], q); }),
+            Description = "Every circuit so far forgot everything the moment its inputs changed. On this board, a wire may loop back into its own chain, and a loop can hold a bit.\n\nS (set) turns Q on, R (reset) turns it off, and when both are 0, Q keeps whatever it was. S and R are never 1 together.\n\nHint: two NOR gates, each one's output wired into the other's input." },
+        new() { Id = "l-dlatch", Kind = LevelKind.Lesson, Chapter = "Latches", Title = "D latch",
+            Inputs = ["D", "EN"], Outputs = ["Q"],
+            Sequence = Run([1, 1], [1], [P("1101001101011100"), P("0110011000110001")], (v, s) => { long q = v[1] == 1 ? v[0] : s; return ([(int)q], q); }),
+            Description = "An SR latch needs two buttons. A D latch takes the bit to store on one wire, D, and an enable, EN.\n\nWhile EN is 1, Q follows D. While EN is 0, Q keeps the last value it had.\n\nHint: build an SR latch, then set it when D and EN are 1 and reset it when D is 0 and EN is 1." },
+        new() { Id = "l-flipflop", Kind = LevelKind.Lesson, Chapter = "Latches", Title = "Flip-flop", Unlocks = "REG",
+            Inputs = ["D"], Outputs = ["Q"],
+            Sequence = Run([1], [1], [P("0110100111010010")], (v, s) => ([(int)s], v[0])),
+            Description = "This board runs on a clock. On every tick the logic settles and the outputs are read, then the clock pulses. The CLK part shows the clock: 0 while things settle, a short 1 on each tick.\n\nMake Q show what D was one tick ago.\n\nHint: two D latches in a row. The first is open while CLK is 0, the second while CLK is 1, so a bit can only move one step per tick. Finish this and the flip-flop becomes the REG part." },
+
+        // ---------- Memory chapter: clocked circuits built from REG ----------
         new() { Id = "m-toggle", Kind = LevelKind.Lesson, Chapter = "Memory", Title = "TOGGLE", Unlocks = "TOGGLE",
             Inputs = ["T"], Outputs = ["Q"],
             Sequence = Seq(["1101001110110100"], (i, s) => ([s == 1], s ^ (i[0] ? 1 : 0))),
@@ -149,216 +298,255 @@ public static class Library
             Sequence = Seq(["1111011101111011"], (i, s) => ([(s & 1) == 1, (s & 2) == 2], i[0] ? (s + 1) & 3 : s)),
             Description = "Count clock ticks. Q1 Q0 is a 2-bit number that goes up by one on every tick where EN is 1, wrapping from 3 back to 0.\n\nHint: two REGs hold the count. Adding 1 is a job for a half adder." },
 
-        // ---------- Contracts: real devices for (fictional) clients ----------
-        new() { Id = "fridge-door", Kind = LevelKind.Contract, Budget = 18, Title = "Fridge door module",
-            Client = "FrostLine Appliances", Contact = "Mara Lind, product lead", Payout = 150,
-            Inputs = ["DOOR", "TIMER", "MUTE"], Outputs = ["LIGHT", "ALARM"],
-            Spec = i => [i[0], i[0] && i[1] && !i[2]],
-            Description = "Our new smart fridge needs its door logic.\n\nWhen the DOOR is open (1), the LIGHT comes on. TIMER goes to 1 once the door has been open for 30 seconds: if the door is open and the timer has run out, sound the ALARM. Owners can silence the alarm with the MUTE button." },
-        new() { Id = "brew", Kind = LevelKind.Contract, Budget = 36, Title = "Espresso interlock",
-            Client = "Brewmaster", Contact = "Teo Vance, hardware", Payout = 200,
-            Inputs = ["WATER", "BEANS", "CUP", "BUTTON"], Outputs = ["BREW", "REFILL", "NO_CUP"],
-            Spec = i => [i[0] && i[1] && i[2] && i[3], !i[0] || !i[1], i[3] && !i[2]],
-            Description = "Customers keep brewing onto the drip tray.\n\nOnly BREW when there is WATER, there are BEANS, a CUP is in place and the BUTTON is pressed. Light the REFILL lamp whenever the water or the beans run out. If someone presses the BUTTON without a CUP, light the NO_CUP lamp so they know why nothing happens." },
-        new() { Id = "fridge-cool", Kind = LevelKind.Contract, Budget = 28, Title = "Compressor control",
-            Client = "FrostLine Appliances", Contact = "Mara Lind, product lead", Payout = 250,
-            Inputs = ["TEMP_HI", "DEFROST", "DOOR"], Outputs = ["COOL", "FAN"],
-            Spec = i => { bool cool = i[0] && !i[1]; return [cool, cool || (i[2] && !i[1])]; },
-            Description = "The door module was perfect. Now the cooling.\n\nRun the compressor (COOL) when the temperature is too high (TEMP_HI), but never during a DEFROST cycle. The FAN runs whenever the compressor does, and also while the DOOR is open so cold air keeps circulating, except during a defrost, when it would blow warm air onto the food." },
-        new() { Id = "garage", Kind = LevelKind.Contract, Budget = 40, Title = "Garage door safety",
-            Client = "SafeHaven Doors", Contact = "Ruth Okafor, safety engineer", Payout = 300, MinCredits = 250,
-            Inputs = ["OPEN", "CLOSE", "BLOCKED"], Outputs = ["UP", "DOWN"],
-            Spec = i => [i[0] || (i[1] && i[2]), i[1] && !i[2] && !i[0]],
-            Description = "Safety first. The door has two buttons and a light beam that reports BLOCKED when something is under it.\n\nDrive the motor UP when OPEN is pressed, or when CLOSE is pressed but the path is blocked (back off!). Drive it DOWN only when CLOSE is pressed, nothing is blocking, and OPEN is not pressed." },
-        new() { Id = "keypad", Kind = LevelKind.Contract, Budget = 35, Title = "Keypad lock",
-            Client = "Harbor Security", Contact = "Ines Duarte, field ops", Payout = 350, MinCredits = 250,
-            Inputs = ["K0", "K1", "K2", "ARMED"], Outputs = ["UNLOCK", "ALARM"],
-            Spec = i => { bool code = i[0] && !i[1] && i[2]; return [code, i[3] && !code]; },
-            Description = "Our warehouse keypad sends a 3-bit code on K0 (low bit) to K2. The secret code is 5, which is 101 in binary.\n\nUNLOCK when the code is exactly 5. If the system is ARMED and the code is wrong, raise the ALARM." },
-        new() { Id = "elevator", Kind = LevelKind.Contract, Budget = 30, Title = "Floor arrival",
-            Client = "Skyward Lifts", Contact = "Jun Park, controls", Payout = 400, MinCredits = 700,
-            Inputs = ["CUR0", "CUR1", "CUR2", "DST0", "DST1", "DST2"], Outputs = ["STOP"],
-            Spec = i => [N(i, 0, 3) == N(i, 3, 3)],
-            Description = "Our lifts serve 8 floors. The car reports its current floor on CUR (3 bits, CUR0 is the low bit) and the passenger's destination on DST.\n\nSignal STOP when the car has arrived at the destination floor." },
-        new() { Id = "icemaker", Kind = LevelKind.Contract, Budget = 30, Title = "Ice dispenser",
-            Client = "FrostLine Appliances", Contact = "Mara Lind, product lead", Payout = 380, MinCredits = 700,
-            Inputs = ["MODE", "CUBED", "CRUSHED", "LOCK"], Outputs = ["CHUTE"],
-            Spec = i => [!i[3] && (i[0] ? i[2] : i[1])],
-            Description = "Premium models dispense two kinds of ice.\n\nMODE picks the type: 0 means cubed, 1 means crushed. Open the CHUTE when the selected type is requested (CUBED or CRUSHED), unless the child LOCK is on." },
-        new() { Id = "vending", Kind = LevelKind.Contract, Budget = 50, Title = "Coin counter",
-            Client = "CoinOp Vending", Contact = "Sal Moreno, owner", Payout = 450, MinCredits = 700,
-            Inputs = ["A0", "A1", "B0", "B1"], Outputs = ["T0", "T1", "T2", "VEND"],
-            Spec = i => { int t = N(i, 0, 2) + N(i, 2, 2); return [Bit(t, 0), Bit(t, 1), Bit(t, 2), t >= 3]; },
-            Description = "Our machines take coins in two slots. Each slot reports how many coins it holds, 0 to 3, as a 2-bit number (A1 A0 and B1 B0).\n\nShow the TOTAL on T2 T1 T0 and VEND once the total reaches 3 coins, the price of a snack." },
-        new() { Id = "crossing", Kind = LevelKind.Contract, Budget = 40, Title = "Pedestrian crossing",
-            Client = "Metro Transit", Contact = "Dana Wiik, traffic systems", Payout = 500, MinCredits = 700,
-            Inputs = ["WALK", "NIGHT", "SIREN"], Outputs = ["WALK_GO", "CAR_GO", "ALL_RED"],
-            Spec = i => { bool walk = i[0] && !i[1] && !i[2]; return [walk, !walk && !i[2], i[2]]; },
-            Description = "A crossing for a busy street.\n\nPedestrians get WALK_GO when someone pressed WALK, except at NIGHT (the crossing is closed) and whenever an emergency SIREN is near. Cars get CAR_GO whenever pedestrians don't, except during a siren: then every light shows ALL_RED." },
+        // ---------- Registers chapter: whole numbers on buses (Buses, REG4 and MUX4 are the same as in ByteCPU) ----------
+        new() { Id = "a-bus", Kind = LevelKind.Lesson, Chapter = "Registers", Title = "Buses",
+            Inputs = ["A"], InputWidths = [4], Outputs = ["D", "C"], OutputWidths = [4, 1],
+            Spec = i => [.. B4(N(i, 0, 4) << 1, 4), i[3]],
+            Description = "From here on, numbers travel on buses: one thick wire carrying all 4 bits at once. Click a bus input to count it up, Ctrl + click to count down.\n\nSPLIT4 splits a bus into its four wires, B0 (worth 1) to B3 (worth 8). JOIN4 joins four wires into a bus. Both are free.\n\nDouble A: D = A × 2, wrapping past 15, and C is 1 when the doubled number needs a fifth bit.\n\nHint: doubling moves every bit one place up. You need no gates, only wires. A pin with nothing wired to it reads 0." },
+        new() { Id = "r-reg4", Kind = LevelKind.Lesson, Chapter = "Registers", Title = "REG4", Unlocks = "REG4",
+            Inputs = ["D", "LOAD"], InputWidths = [4, 1], Outputs = ["Q"], OutputWidths = [4],
+            Sequence = Ticks(5, [21, 9, 3, 19, 12, 31, 0, 16, 10, 26, 6, 22, 17, 14, 24, 2],
+                (i, s) => (B4(s, 4), i[4] ? N(i, 0, 4) : s)),
+            Description = "A register holds a whole number. On a tick where LOAD is 1, store D. Otherwise keep what's there. Q shows the stored number.\n\nHint: it's four of the HOLD you built in the Memory chapter, side by side." },
+        new() { Id = "u-mux4", Kind = LevelKind.Lesson, Chapter = "Registers", Title = "MUX4", Unlocks = "MUX4",
+            Inputs = ["SEL", "A", "B"], InputWidths = [1, 4, 4], Outputs = ["O"], OutputWidths = [4], Spec = Chips["MUX4"].Eval,
+            Cases = Cases(9, 20, 403, 0, 1, 30, 31, 480, 481, 330, 331),
+            Description = "A selector for whole numbers: when SEL is 0, O is A. When SEL is 1, it's B.\n\nMemory is full of choices like this: which register to read, which value to store.\n\nHint: split A and B, use one MUX per bit, all sharing the same SEL, and join the results into O." },
+        new() { Id = "r-file", Kind = LevelKind.Lesson, Chapter = "Registers", Title = "Register file",
+            Inputs = ["D", "SEL", "WE"], InputWidths = [4, 1, 1], Outputs = ["Q"], OutputWidths = [4],
+            Sequence = Run([4, 1, 1], [4],
+                [[5, 9, 0, 0, 3, 0, 0, 12, 0, 0, 7, 0, 0, 15, 0, 0], P("0100101010011010"), P("1100100010010010")],
+                (v, s) => ([W4(s, v[1])], v[2] == 1 ? Put(s, v[1], v[0]) : s)),
+            Description = "Two registers, R0 and R1, behind one set of pins. SEL picks which one you're talking to.\n\nQ always shows the register SEL picks. On a tick where WE (write enable) is 1, D is stored into that register, and the other one keeps its value. Both start at 0.\n\nHint: two REG4s and a MUX4. Each register's LOAD is WE, but only when SEL points at it." },
 
-        // ---------- More jobs for the random contract board ----------
-        new() { Id = "seatbelt", Kind = LevelKind.Contract, Budget = 26, Title = "Seatbelt chime",
-            Client = "Northway Motors", Contact = "Ola Brandt, cabin electronics", Payout = 160,
-            Inputs = ["IGNITION", "SEAT", "BELT", "DOOR"], Outputs = ["CHIME"],
-            Spec = i => [i[0] && ((i[1] && !i[2]) || i[3])],
-            Description = "Every car needs one.\n\nSound the CHIME when the IGNITION is on and someone is in the SEAT, but their BELT isn't buckled. With the ignition on, it also chimes while a DOOR is open." },
-        new() { Id = "stairs", Kind = LevelKind.Contract, Budget = 30, Title = "Three-way stair light",
-            Client = "Casa Lights", Contact = "Pia Romero, installer", Payout = 180,
-            Inputs = ["DOWN_SW", "MID_SW", "UP_SW", "MASTER"], Outputs = ["LIGHT"],
-            Spec = i => [(i[0] ^ i[1] ^ i[2]) && !i[3]],
-            Description = "A light switch at the bottom of the stairs, one on the landing and one at the top. Flipping any one of them must toggle the LIGHT.\n\nThe house also has a MASTER off switch: when it's on, the light stays off whatever the stair switches say." },
-        new() { Id = "doorbell", Kind = LevelKind.Contract, Budget = 20, Title = "Smart doorbell",
-            Client = "Porchlight", Contact = "Eli Hart, firmware", Payout = 170,
-            Inputs = ["PRESS", "MOTION", "NIGHT"], Outputs = ["CHIME", "CAMERA", "LAMP"],
-            Spec = i => [i[0], i[0] || i[1], (i[0] || i[1]) && i[2]],
-            Description = "Our doorbell does three things.\n\nCHIME when the button is PRESSed. Turn the CAMERA on when the button is pressed or there is MOTION on the porch. Switch the porch LAMP on for motion or a press, but only at NIGHT." },
-        new() { Id = "sprinkler", Kind = LevelKind.Contract, Budget = 30, Title = "Garden sprinkler",
-            Client = "GreenThumb", Contact = "Noor Aziz, irrigation", Payout = 190,
-            Inputs = ["DRY", "RAIN", "DAY", "MANUAL"], Outputs = ["WATER"],
-            Spec = i => [!i[1] && ((i[0] && !i[2]) || i[3])],
-            Description = "Water the lawn only when it needs it.\n\nOpen the valve (WATER) when the soil is DRY, it isn't RAINing, and it isn't DAYtime (watering at night wastes less). The gardener can also turn it on by hand with MANUAL, but never while it's raining." },
-        new() { Id = "washer", Kind = LevelKind.Contract, Budget = 24, Title = "Washer door lock",
-            Client = "Spinner Home", Contact = "Lena Voss, appliance safety", Payout = 260, MinCredits = 250,
-            Inputs = ["RUNNING", "WATER", "HANDLE"], Outputs = ["LOCKED", "OPEN"],
-            Spec = i => { bool locked = i[0] || i[1]; return [locked, i[2] && !locked]; },
-            Description = "Nobody wants a flooded laundry room.\n\nKeep the door LOCKED while the drum is RUNNING or there is still WATER inside. When the HANDLE is pulled and the door isn't locked, OPEN it." },
-        new() { Id = "microwave", Kind = LevelKind.Contract, Budget = 32, Title = "Microwave interlock",
-            Client = "Kitchenly", Contact = "Omar Said, product safety", Payout = 280, MinCredits = 250,
-            Inputs = ["SHUT", "START", "TIME_LEFT"], Outputs = ["HEAT", "LAMP"],
-            Spec = i => { bool heat = i[0] && i[1] && i[2]; return [heat, !i[0] || heat]; },
-            Description = "The magnetron must never run with the door open.\n\nHEAT only when the door is SHUT, START was pressed and there is TIME_LEFT on the timer. The inside LAMP is on while the door is open, and while heating." },
-        new() { Id = "charger", Kind = LevelKind.Contract, Budget = 32, Title = "Battery charger",
-            Client = "VoltCell", Contact = "Tariq Lund, power systems", Payout = 300, MinCredits = 250,
-            Inputs = ["PLUGGED", "FULL", "HOT"], Outputs = ["CHARGE", "GREEN", "RED"],
-            Spec = i => [i[0] && !i[1] && !i[2], i[0] && i[1], i[2]],
-            Description = "A charger for our power banks.\n\nCHARGE while PLUGGED in, unless the battery is already FULL or running HOT. Light the GREEN lamp when it's plugged in and full. Light the RED lamp whenever it's too hot." },
-        new() { Id = "drone", Kind = LevelKind.Contract, Budget = 24, Title = "Return-to-home",
-            Client = "SkyBee Drones", Contact = "Mei Tan, flight software", Payout = 280, MinCredits = 250,
-            Inputs = ["BATT_LOW", "NO_SIG", "MANUAL"], Outputs = ["RETURN", "BEEP"],
-            Spec = i => [(i[0] || i[1]) && !i[2], i[0]],
-            Description = "Our drones keep flying away.\n\nFly home (RETURN) when the battery is low (BATT_LOW) or the controller signal is lost (NO_SIG), unless the pilot has taken MANUAL control. BEEP whenever the battery is low." },
-        new() { Id = "pool", Kind = LevelKind.Contract, Budget = 24, Title = "Pool gate alarm",
-            Client = "AquaSafe", Contact = "Ivo Petrov, safety", Payout = 260, MinCredits = 250,
-            Inputs = ["GATE", "ADULT", "NIGHT"], Outputs = ["ALARM"],
-            Spec = i => [i[0] && (!i[1] || i[2])],
-            Description = "Kids and pools don't mix.\n\nSound the ALARM when the pool GATE opens and no ADULT is nearby. At NIGHT the alarm sounds for any open gate, adult or not." },
-        new() { Id = "voter", Kind = LevelKind.Contract, Budget = 40, Title = "Triple-redundant sensor",
-            Client = "Orbital Avionics", Contact = "Freya Holm, avionics", Payout = 480, MinCredits = 700,
-            Inputs = ["A", "B", "C"], Outputs = ["VOTE", "FAULT"],
-            Spec = i => { int n = (i[0] ? 1 : 0) + (i[1] ? 1 : 0) + (i[2] ? 1 : 0); return [n >= 2, n is 1 or 2]; },
-            Description = "Aircraft carry three copies of every critical sensor.\n\nVOTE is whatever at least two of A, B and C agree on. Raise FAULT when the three sensors don't all agree.\n\nHint: count the ones. You have a chip that counts three bits." },
-        new() { Id = "parity", Kind = LevelKind.Contract, Budget = 30, Title = "Parity bit",
-            Client = "DataStream Networks", Contact = "Sana Iqbal, protocols", Payout = 420, MinCredits = 700,
-            Inputs = ["D0", "D1", "D2", "D3"], Outputs = ["PARITY"],
-            Spec = i => [i[0] ^ i[1] ^ i[2] ^ i[3]],
-            Description = "We add a check bit to every packet so we can spot flipped bits.\n\nPARITY must be 1 when an odd number of D0 to D3 are 1, so the total count of ones (data plus parity) is always even." },
-        new() { Id = "decoder", Kind = LevelKind.Contract, Budget = 60, Title = "Sign segment decoder",
-            Client = "Lumina Signs", Contact = "Rafael Cruz, LED signs", Payout = 520, MinCredits = 700,
-            Inputs = ["S0", "S1", "EN"], Outputs = ["L0", "L1", "L2", "L3"],
-            Spec = i => { int s = N(i, 0, 2); return [i[2] && s == 0, i[2] && s == 1, i[2] && s == 2, i[2] && s == 3]; },
-            Description = "Our shop sign has four lamps. The controller sends a lamp number on S1 S0 (0 to 3).\n\nLight exactly that lamp (L0 to L3) while the sign is ENabled, and none of them when it isn't." },
-        new() { Id = "greenhouse", Kind = LevelKind.Contract, Budget = 30, Title = "Greenhouse climate",
-            Client = "GreenThumb", Contact = "Noor Aziz, irrigation", Payout = 450, MinCredits = 700,
-            Inputs = ["T0", "T1", "WIND"], Outputs = ["VENT", "HEATER"],
-            Spec = i => { int t = N(i, 0, 2); return [t >= 2 && !i[2], t == 0]; },
-            Description = "The sprinklers worked out. Now the greenhouse.\n\nThe thermometer reports a temperature level from 0 (cold) to 3 (hot) on T1 T0. Open the VENT at level 2 or above, but never in strong WIND. Run the HEATER at level 0." },
-        new() { Id = "mux4", Kind = LevelKind.Contract, Budget = 45, Title = "4-way data selector",
-            Client = "DataStream Networks", Contact = "Sana Iqbal, protocols", Payout = 650, MinCredits = 1400,
-            Inputs = ["SEL0", "SEL1", "D0", "D1", "D2", "D3"], Outputs = ["OUT"],
-            Spec = i => [i[2 + N(i, 0, 2)]],
-            Description = "Our router picks one of four data lines.\n\nSEL1 SEL0 is a line number from 0 to 3. Pass that data line (D0 to D3) through to OUT." },
-        new() { Id = "pinball", Kind = LevelKind.Contract, Budget = 45, Title = "Score adder",
-            Client = "Arcadia Pinball", Contact = "Bea Lindqvist, cabinet hardware", Payout = 650, MinCredits = 1400,
-            Inputs = ["A0", "A1", "B0", "B1", "CIN"], Outputs = ["S0", "S1", "COUT"],
-            Spec = i => { int t = N(i, 0, 2) + N(i, 2, 2) + (i[4] ? 1 : 0); return [Bit(t, 0), Bit(t, 1), Bit(t, 2)]; },
-            Description = "Our score counter is built from 2-bit slices chained together.\n\nAdd A (A1 A0) and B (B1 B0) plus the carry coming in from the slice below (CIN). Output the 2-bit sum on S1 S0 and the carry out to the next slice on COUT." },
-        new() { Id = "vault", Kind = LevelKind.Contract, Budget = 36, Title = "Two-person vault",
-            Client = "Ironclad Bank", Contact = "Victor Hale, security", Payout = 600, MinCredits = 1400,
-            Inputs = ["KEY_A", "KEY_B", "TIMELOCK"], Outputs = ["OPEN", "ALERT"],
-            Spec = i => [i[0] && i[1] && !i[2], i[2] && (i[0] || i[1])],
-            Description = "Our vault needs two managers turning their keys at the same time.\n\nOPEN only when KEY_A and KEY_B are both turned and the TIMELOCK isn't active. If anyone turns a key while the time lock is active, send an ALERT to the security desk." },
+        // ---------- Addresses chapter: picking one word out of many ----------
+        new() { Id = "addr-dec", Kind = LevelKind.Lesson, Chapter = "Addresses", Title = "Decoder", Unlocks = "DEC2",
+            Inputs = ["A0", "A1", "EN"], Outputs = ["Y0", "Y1", "Y2", "Y3"], Spec = Chips["DEC2"].Eval,
+            Description = "Memory keeps its words at addresses: 0, 1, 2, 3 and so on. To write one word, exactly one of them has to listen.\n\nA decoder turns a 2-bit address A1 A0 into four select lines: the line Y numbered by the address is 1, the others 0. When EN is 0, all four stay 0.\n\nHint: Y3 is A1 AND A0 AND EN. The others need some of the address bits flipped." },
+        new() { Id = "addr-cell", Kind = LevelKind.Lesson, Chapter = "Addresses", Title = "Memory cell",
+            Inputs = ["D", "SEL", "WE"], Outputs = ["Q"],
+            Sequence = Run([1, 1, 1], [1], [P("1100110101100110"), P("1101101101001101"), P("1001000100100010")],
+                (v, s) => ([v[1] == 1 ? (int)s : 0], v[1] == 1 && v[2] == 1 ? v[0] : s)),
+            Description = "A memory cell is one bit that sits on shared wires with lots of others, so it only reacts when it's picked.\n\nOn a tick where SEL and WE are both 1, store D. Q shows the stored bit while SEL is 1, and 0 otherwise, so the outputs of many cells can be joined with OR gates.\n\nHint: a HOLD for the bit, and an AND gate on the way out." },
+        new() { Id = "addr-ram", Kind = LevelKind.Lesson, Chapter = "Addresses", Title = "RAM", Unlocks = "RAM16x4",
+            Inputs = ["A0", "A1", "D", "WE"], InputWidths = [1, 1, 4, 1], Outputs = ["Q"], OutputWidths = [4],
+            Sequence = Run([1, 1, 4, 1], [4],
+                [P("0101001100100111011"), P("0011010110011101100"), [6, 11, 3, 9, 0, 0, 0, 0, 14, 0, 0, 0, 5, 0, 0, 0, 0, 0, 0], P("1111000010001000000")],
+                (v, s) => ([W4(s, v[0] | v[1] << 1)], v[3] == 1 ? Put(s, v[0] | v[1] << 1, v[2]) : s)),
+            Description = "Random-access memory: four words of 4 bits, any of which you can read or write by its address A1 A0.\n\nQ always shows the word at the address. On a tick where WE is 1, D is written there. Every word starts at 0.\n\nHint: four REG4s hold the words. A decoder picks which one gets LOAD (with WE as its enable), and MUX4s pick which word comes out. Finish this and you get RAM16x4: the same thing with 16 words." },
 
-        // ---------- Clocked contracts (need the memory chapter) ----------
-        new() { Id = "bike-light", Kind = LevelKind.Contract, Budget = 16, Title = "Bike light",
-            Client = "Pedalo Bikes", Contact = "Finn Ekberg, e-bikes", Payout = 140,
-            Inputs = ["DARK", "MOVING", "BUTTON", "BRAKE"], Outputs = ["LIGHT", "REAR"],
-            Spec = i => { bool light = i[2] || (i[0] && i[1]); return [light, light || i[3]]; },
-            Description = "Our e-bike lights should look after themselves.\n\nSwitch the LIGHT on when it's DARK and the bike is MOVING. The rider can also force it on with the BUTTON at any time. The REAR light is on whenever the headlight is, and also while the BRAKE is pulled." },
-        new() { Id = "dryer", Kind = LevelKind.Contract, Budget = 12, Title = "Hand dryer",
-            Client = "DryJet", Contact = "Kim Sandoval, product design", Payout = 130,
-            Inputs = ["HANDS", "HOT"], Outputs = ["FAN", "HEATER"],
-            Spec = i => [i[0] || i[1], i[0] && !i[1]],
-            Description = "A dryer for public washrooms.\n\nRun the FAN while HANDS are under it. The HEATER runs too, except when the element is already too HOT. While the element is too hot, keep the FAN running to cool it down, even with no hands there." },
-        new() { Id = "gray", Kind = LevelKind.Contract, Budget = 14, Title = "Rotary encoder",
-            Client = "Rotor Instruments", Contact = "Hugo Feld, sensors", Payout = 400, MinCredits = 700,
-            Inputs = ["B0", "B1", "B2"], Outputs = ["G0", "G1", "G2"],
-            Spec = i => [i[0] ^ i[1], i[1] ^ i[2], i[2]],
-            Description = "Our volume knob reports its position as a 3-bit number on B2 B1 B0. When two bits flip at once, the reader sometimes catches one before the other and the volume jumps.\n\nConvert the position to Gray code, where only one bit changes per step: G2 = B2, G1 = B2 XOR B1 and G0 = B1 XOR B0." },
-        new() { Id = "press", Kind = LevelKind.Contract, Budget = 20, Title = "Press detector",
-            Client = "Porchlight", Contact = "Eli Hart, firmware", Payout = 460, MinCredits = 700, Requires = ["m-delay"],
+        // ---------- Structures chapter: ROM, stacks, queues and a cache ----------
+        new() { Id = "st-rom", Kind = LevelKind.Lesson, Chapter = "Structures", Title = "ROM",
+            Inputs = ["A"], InputWidths = [4], Outputs = ["Q"], OutputWidths = [4], Spec = i => B4(Library.RomWord(PiDigits, N(i, 0, 4)), 4),
+            Description = "Read-only memory holds words that never change: start-up code, fonts, tables. You set its contents when you build the board.\n\nQ is digit number A of π: 3, 1, 4, 1, 5, 9, 2, 6, 5, 3, 5, 8, 9, 7, 9, 3 for A = 0 to 15.\n\nHint: you could work out every bit with gates, or place a ROM16x4, double-click it and type the 16 digits." },
+        new() { Id = "st-stack", Kind = LevelKind.Lesson, Chapter = "Structures", Title = "Stack",
+            Inputs = ["D", "PUSH", "POP"], InputWidths = [4, 1, 1], Outputs = ["TOP"], OutputWidths = [4],
+            Sequence = Run([4, 1, 1], [4],
+                [[3, 8, 0, 0, 5, 1, 0, 0, 0, 0, 9, 0, 0, 0, 12, 7, 2, 4, 0, 0, 0, 0], P("1100110000100011110000"), P("0011001110010100000111")],
+                (v, s) => ([W4(s, 0)], v[1] == 1 ? (s << 4 | (long)v[0]) & 0xFFFF : v[2] == 1 ? s >> 4 : s)),
+            Description = "A stack is a pile of words: you can only add to the top or take from the top. The last one in is the first one out.\n\nPUSH puts D on top. POP takes the top word off, so the one under it shows again. TOP shows the word on top. The stack holds 4 words; a word pushed off the bottom is lost, and popping an empty stack gives 0. If PUSH and POP come together, PUSH wins.\n\nHint: four REG4s in a row. On a push, every word moves one place down; on a pop, one place up. A MUX4 in front of each register picks which neighbour it copies." },
+        new() { Id = "st-queue", Kind = LevelKind.Lesson, Chapter = "Structures", Title = "Queue",
+            Inputs = ["D", "PUSH", "POP"], InputWidths = [4, 1, 1], Outputs = ["FRONT"], OutputWidths = [4],
+            Sequence = Run([4, 1, 1], [4],
+                [[4, 9, 0, 2, 0, 0, 7, 11, 0, 0, 0, 13, 6, 0, 0, 1, 0, 0, 0, 0], P("11010011000110010000"), P("00101100111000111010")], Queue),
+            Description = "A queue is a line: words leave in the order they came in, first in, first out.\n\nPUSH adds D at the back. POP removes the word at the front. FRONT shows the word at the front. It holds up to 4 words, and PUSH and POP may come together.\n\nHint: keep the words in four registers, and two counters as pointers: one says where the next word goes, the other where the front is. A decoder and the write pointer pick the register to fill; MUX4s and the read pointer pick FRONT." },
+        new() { Id = "st-cache", Kind = LevelKind.Lesson, Chapter = "Structures", Title = "Cache",
+            Inputs = ["A", "FILL"], InputWidths = [4, 1], Outputs = ["HIT"],
+            Sequence = Run([4, 1], [1],
+                [[5, 5, 5, 3, 5, 3, 3, 3, 12, 3, 12, 0, 0, 0, 12, 7], P("0100010001000100")],
+                (v, s) => ([(s & 16) != 0 && v[0] == (s & 15) ? 1 : 0], v[1] == 1 ? v[0] | 16 : s)),
+            Description = "Big memory is slow, so chips keep a small, fast copy of what they used last: a cache. Before reading the slow memory, they ask the cache whether it already has the address.\n\nThis cache remembers one address. On a tick where FILL is 1, it stores A. HIT is 1 when A is the address it holds. At the start it holds nothing, so there is no hit, not even for address 0.\n\nHint: a REG4 for the address, a HOLD that remembers that something was stored, and a 4-bit equality check." },
+
+        // ---------- Contracts: devices that need to remember (none of them need more than the tutorial teaches) ----------
+        // Right after the basics: plain logic that memory chips need around them.
+        new() { Id = "parity-check", Kind = LevelKind.Contract, Budget = 20, Title = "Parity check",
+            Client = "Datavault Storage", Contact = "Amir Nouri, storage", Payout = 150,
+            Inputs = ["D0", "D1", "D2", "D3", "P"], Outputs = ["ERROR"],
+            Spec = i => [i[0] ^ i[1] ^ i[2] ^ i[3] ^ i[4]],
+            Description = "Every word in our memory is stored with a parity bit, so we can tell when a bit has flipped.\n\nWhen the word was written, P was set so that D0 to D3 and P together hold an even number of 1s. Raise ERROR when the word read back has an odd number of 1s." },
+        new() { Id = "mem-map", Kind = LevelKind.Contract, Budget = 30, Title = "Memory map",
+            Client = "Kestrel Computers", Contact = "Lea Fischer, board design", Payout = 200,
+            Inputs = ["A0", "A1", "A2", "A3"], Outputs = ["ROM_CS", "RAM_CS", "IO_CS"],
+            Spec = i => { int a = N(i, 0, 4); return [a < 4, a >= 4 && a < 12, a >= 12]; },
+            Description = "Our little computer has 16 addresses, A3 A2 A1 A0, and three chips that share them.\n\nAddresses 0 to 3 belong to the ROM, 4 to 11 to the RAM, and 12 to 15 to the input and output ports. Turn on the chip select (CS) of whichever chip owns the address, and only that one." },
+        new() { Id = "write-protect", Kind = LevelKind.Contract, Budget = 16, Title = "Write protect",
+            Client = "Datavault Storage", Contact = "Amir Nouri, storage", Payout = 140,
+            Inputs = ["WE", "LOCK", "A3"], Outputs = ["WRITE", "DENIED"],
+            Spec = i => [i[0] && !(i[1] && i[2]), i[0] && i[1] && i[2]],
+            Description = "The top half of our memory (A3 = 1) holds settings that must not be overwritten by accident.\n\nPass a write request WE through to WRITE, except when LOCK is on and the address is in the top half. Then block it and raise DENIED instead." },
+        new() { Id = "missed-call", Kind = LevelKind.Contract, Budget = 10, Title = "Missed-call lamp",
+            Client = "Porchlight", Contact = "Eli Hart, firmware", Payout = 160, Requires = ["l-sr"],
+            Inputs = ["RING", "SEEN"], Outputs = ["LAMP"],
+            Sequence = Run([1, 1], [1], [P("0100000011000100"), P("0000110000011000")], (v, s) => { long q = v[1] == 1 ? 0 : v[0] == 1 ? 1 : s; return ([(int)q], q); }),
+            Description = "Our smart doorbell should tell people someone rang while they were out.\n\nWhen the bell RINGs, light the LAMP straight away and keep it lit, even after the ringing stops, until the owner presses SEEN. If both happen at once, SEEN wins." },
+        new() { Id = "alarm", Kind = LevelKind.Contract, Budget = 16, Title = "Alarm panel",
+            Client = "Hearth Security", Contact = "Noor Haddad, installer", Payout = 180, Requires = ["l-sr"],
+            Inputs = ["ARM", "DISARM", "DOOR"], Outputs = ["ARMED", "SIREN"],
+            Sequence = Run([1, 1, 1], [1, 1], [P("0100000001000000"), P("0000010000000110"), P("0011001001101100")],
+                (v, s) => { long a = v[1] == 1 ? 0 : v[0] == 1 ? 1 : s; return ([(int)a, a == 1 && v[2] == 1 ? 1 : 0], a); }),
+            Description = "A home alarm panel.\n\nPressing ARM arms the system and DISARM disarms it, right away; if both are pressed together, DISARM wins. ARMED shows whether it's armed. Sound the SIREN whenever the DOOR is open while the system is armed." },
+        new() { Id = "push-lamp", Kind = LevelKind.Contract, Budget = 20, Title = "Push-button lamp",
+            Client = "Lumo Lighting", Contact = "Ada Okafor, product", Payout = 260, MinCredits = 250, Requires = ["m-toggle"],
+            Inputs = ["PRESS"], Outputs = ["LAMP"],
+            Sequence = Run([1], [1], [P("0111001100011110")],
+                (v, s) => { long lamp = s & 1, prev = s >> 1; return ([(int)lamp], (lamp ^ (v[0] == 1 && prev == 0 ? 1 : 0)) | (long)v[0] << 1); }),
+            Description = "One button for our table lamp: press to turn it on, press again to turn it off.\n\nHolding the button down counts as one press. On the tick the button goes from released to PRESSed, the LAMP switches over from the next tick on. The lamp starts off." },
+        new() { Id = "chime", Kind = LevelKind.Contract, Budget = 10, Title = "Doorbell chime",
+            Client = "Porchlight", Contact = "Eli Hart, firmware", Payout = 240, MinCredits = 250, Requires = ["l-flipflop"],
             Inputs = ["PRESS"], Outputs = ["PULSE"],
-            Sequence = Seq(["0111001101000111"], (i, s) => ([i[0] && s == 0], i[0] ? 1 : 0)),
-            Description = "Holding the doorbell button rings it over and over. We only want one ring per press.\n\nSend a PULSE on the tick the button goes from released to PRESSed, and only on that tick." },
-        new() { Id = "blinker", Kind = LevelKind.Contract, Budget = 24, Title = "Turn signal",
-            Client = "Northway Motors", Contact = "Ola Brandt, cabin electronics", Payout = 500, MinCredits = 700, Requires = ["m-toggle"],
-            Inputs = ["TURN"], Outputs = ["LAMP"],
-            Sequence = Seq(["0111111100111110"], (i, s) => ([s == 1], i[0] ? 1 - s : 0)),
-            Description = "The seatbelt chime was spot on. Now the indicator.\n\nWhile the TURN stalk is on, the LAMP blinks: on one tick, off the next, starting with off. When the stalk goes back, the lamp turns off and the next blink starts from off again." },
-        new() { Id = "turnstile", Kind = LevelKind.Contract, Budget = 30, Title = "Metro turnstile",
-            Client = "Metro Transit", Contact = "Dana Wiik, traffic systems", Payout = 520, MinCredits = 700, Requires = ["m-hold"],
-            Inputs = ["COIN", "PUSH"], Outputs = ["OPEN"],
-            Sequence = Seq(["0100001000100100", "0010010100110010"], (i, s) => ([s == 1], i[0] ? 1 : i[1] ? 0 : s)),
-            Description = "The classic.\n\nThe turnstile starts locked. A COIN unlocks it (OPEN from the next tick). Pushing through (PUSH) while it's open locks it again. Pushing a locked turnstile does nothing, and a coin always wins if both happen at once." },
-        new() { Id = "traffic", Kind = LevelKind.Contract, Budget = 50, Title = "Traffic light cycle",
-            Client = "Metro Transit", Contact = "Dana Wiik, traffic systems", Payout = 650, MinCredits = 1400, Requires = ["m-count"],
-            Inputs = ["RUN"], Outputs = ["GREEN", "AMBER", "RED"],
-            Sequence = Seq(["1111111101111111"], (i, s) => ([s == 0, s is 1 or 3, s is 2 or 3], i[0] ? (s + 1) & 3 : s)),
-            Description = "A four-phase traffic light: GREEN, then AMBER, then RED, then RED and AMBER together, then back to GREEN.\n\nThe light moves to the next phase on every tick while RUN is on, and stays put while it's off. It starts on GREEN." },
-        new() { Id = "credit", Kind = LevelKind.Contract, Budget = 50, Title = "Coin credit",
-            Client = "CoinOp Vending", Contact = "Sal Moreno, owner", Payout = 620, MinCredits = 1400, Requires = ["m-count"],
-            Inputs = ["COIN"], Outputs = ["VEND"],
-            Sequence = Seq(["0101101100111010"], (i, s) => ([i[0] && s == 2], i[0] ? (s == 2 ? 0 : s + 1) : s)),
-            Description = "The coin counter was a hit. The new machines take one coin at a time.\n\nCount the coins as they come in. On the tick the third coin arrives, VEND, and start counting from zero again." },
-
-        new() { Id = "debounce", Kind = LevelKind.Contract, Budget = 16, Title = "Button debouncer",
-            Client = "Arcadia Pinball", Contact = "Bea Lindqvist, cabinet hardware", Payout = 460, MinCredits = 700, Requires = ["m-delay"],
+            Sequence = Run([1], [1], [P("0111001101000111")], (v, s) => ([v[0] == 1 && s == 0 ? 1 : 0], v[0])),
+            Description = "Holding the doorbell button rings it over and over. We only want one chime per press.\n\nSend a PULSE on the tick the button goes from released to PRESSed, and only on that tick." },
+        new() { Id = "debounce", Kind = LevelKind.Contract, Budget = 20, Title = "Flipper debouncer",
+            Client = "Arcadia Pinball", Contact = "Bea Lindqvist, cabinet hardware", Payout = 280, MinCredits = 250, Requires = ["l-flipflop"],
             Inputs = ["IN"], Outputs = ["OUT"],
-            Sequence = Seq(["0101100111011110"], (i, s) => ([i[0] && s == 1], i[0] ? 1 : 0)),
-            Description = "Our flipper buttons chatter: one press flickers on and off for a moment before it settles.\n\nOnly pass a press through when it's real: OUT is 1 on a tick where IN is 1 and was also 1 on the tick before." },
+            Sequence = Run([1], [1], [P("0101101111011100111110")], (v, s) => ([v[0] == 1 && s == 3 ? 1 : 0], (s << 1 | (long)v[0]) & 3)),
+            Description = "Our flipper buttons chatter: one press flickers on and off for a moment before it settles.\n\nOnly pass a press through when it's real: OUT is 1 on a tick where IN is 1 and was also 1 on the two ticks before." },
+        new() { Id = "replay", Kind = LevelKind.Contract, Budget = 80, Title = "Instant replay",
+            Client = "Arena Displays", Contact = "Tomas Reiter, scoreboards", Payout = 340, MinCredits = 250, Requires = ["r-reg4"],
+            Inputs = ["VAL"], InputWidths = [4], Outputs = ["LAST", "BEFORE"], OutputWidths = [4, 4],
+            Sequence = Run([4], [4, 4], [[3, 7, 7, 12, 0, 5, 9, 9, 1, 15, 4, 0, 8, 2, 2, 6]], (v, s) => ([W4(s, 0), W4(s, 1)], (s << 4 | (long)v[0]) & 0xFF)),
+            Description = "The stadium screen shows the speed of the last pitch and the one before.\n\nVAL is the reading on each tick. LAST shows what VAL was one tick ago, BEFORE what it was two ticks ago. Both start at 0." },
+        new() { Id = "pattern-lock", Kind = LevelKind.Contract, Budget = 40, Title = "Knock lock",
+            Client = "Hearth Security", Contact = "Noor Haddad, installer", Payout = 420, MinCredits = 700, Requires = ["l-flipflop"],
+            Inputs = ["KNOCK"], Outputs = ["OPEN"],
+            Sequence = Run([1], [1], [P("1011010110111010110110")],
+                (v, s) => ([v[0] == 1 && (s & 1) == 1 && (s & 2) == 0 && (s & 4) == 4 ? 1 : 0], (s << 1 | (long)v[0]) & 7)),
+            Description = "A secret knock opens the shed: knock, pause, knock, knock.\n\nEach tick, KNOCK says whether there was a knock. OPEN on a tick where the last four ticks, this one included, went 1, 0, 1, 1 (oldest first)." },
+        new() { Id = "lift", Kind = LevelKind.Contract, Budget = 45, Title = "Lift call lamps",
+            Client = "Vertica Lifts", Contact = "Ruth Mbeki, controls", Payout = 450, MinCredits = 700, Requires = ["m-hold"],
+            Inputs = ["CALL0", "CALL1", "CALL2", "AT0", "AT1", "AT2"], Outputs = ["LAMP0", "LAMP1", "LAMP2"],
+            Sequence = Run([1, 1, 1, 1, 1, 1], [1, 1, 1],
+                [P("0100000010000000"), P("0001000000010000"), P("0000010000000100"), P("0000001000000010"), P("0000000100100000"), P("0100000000001000")],
+                (v, s) =>
+                {
+                    long next = 0;
+                    for (int k = 0; k < 3; k++)
+                        if (v[3 + k] == 0 && (v[k] == 1 || (s >> k & 1) == 1)) next |= 1L << k;
+                    return ([(int)s & 1, (int)(s >> 1) & 1, (int)(s >> 2) & 1], next);
+                }),
+            Description = "Every floor has a call button with a lamp in it.\n\nPressing CALL on a floor lights that floor's LAMP from the next tick on, and it stays lit until the lift arrives there (AT). The lamp goes out from the tick after the lift arrives. If someone calls on the floor where the lift is arriving, the lamp stays out." },
+        new() { Id = "car-park", Kind = LevelKind.Contract, Budget = 70, Title = "Car park sign",
+            Client = "ParkWise", Contact = "Jonas Berg, operations", Payout = 520, MinCredits = 700, Requires = ["m-count"],
+            Inputs = ["ENTER", "LEAVE"], Outputs = ["FULL", "EMPTY"],
+            Sequence = Run([1, 1], [1, 1], [P("1101100011101000"), P("0000110110010111")],
+                (v, s) => ([s == 3 ? 1 : 0, s == 0 ? 1 : 0], v[0] == 1 && v[1] == 0 ? Math.Min(s + 1, 3) : v[1] == 1 && v[0] == 0 ? Math.Max(s - 1, 0) : s)),
+            Description = "Our smallest car park has 3 spaces and a sign at the gate.\n\nCount the cars: ENTER adds one and LEAVE takes one away. The count can't go above 3 or below 0, and if both happen on the same tick it stays the same. Light FULL at 3 cars and EMPTY at 0. The count starts at 0." },
+        new() { Id = "code-lock", Kind = LevelKind.Contract, Budget = 90, Title = "Code lock",
+            Client = "Hearth Security", Contact = "Noor Haddad, installer", Payout = 600, MinCredits = 700, Requires = ["r-reg4"],
+            Inputs = ["KEY", "SET", "ENTER"], InputWidths = [4, 1, 1], Outputs = ["OPEN"],
+            Sequence = Run([4, 1, 1], [1], [[0, 9, 9, 4, 9, 13, 6, 13, 6, 6, 0, 13], P("010000100000"), P("101110011111")],
+                (v, s) => ([v[2] == 1 && v[0] == s ? 1 : 0], v[1] == 1 ? v[0] : s)),
+            Description = "A lock with a code the owner can change.\n\nOn a tick where SET is 1, store KEY as the new code. OPEN on a tick where ENTER is 1 and KEY matches the stored code. The code starts as 0." },
+        new() { Id = "high-score", Kind = LevelKind.Contract, Budget = 110, Title = "High-score keeper",
+            Client = "Arcadia Pinball", Contact = "Bea Lindqvist, cabinet hardware", Payout = 650, MinCredits = 700, Requires = ["r-reg4"],
+            Inputs = ["SCORE", "DONE"], InputWidths = [4, 1], Outputs = ["BEST"], OutputWidths = [4],
+            Sequence = Run([4, 1], [4], [[5, 5, 3, 3, 9, 9, 9, 12, 2, 15, 15, 7, 0, 14, 1], P("010100101101101")],
+                (v, s) => ([(int)s], v[1] == 1 && v[0] > s ? v[0] : s)),
+            Description = "Each table keeps the best score of the day.\n\nWhen a game ends, DONE is 1 and SCORE holds its score. If it beats the best so far, it becomes the new best from the next tick. BEST shows the best score, and starts at 0." },
+        new() { Id = "sold-out", Kind = LevelKind.Contract, Budget = 90, Title = "Sold-out lights",
+            Client = "CoinOp Vending", Contact = "Sal Moreno, owner", Payout = 700, MinCredits = 700, Requires = ["addr-dec"],
+            Inputs = ["A0", "A1", "SOLD", "REFILL"], Outputs = ["EMPTY"],
+            Sequence = Run([1, 1, 1, 1], [1],
+                [P("01010101100110100101"), P("00110011101100001111"), P("10001000010100000000"), P("00000000000010000000")],
+                (v, s) => { int a = v[0] | v[1] << 1; return ([(int)(s >> a) & 1], v[3] == 1 ? 0 : v[2] == 1 ? s | 1L << a : s); }),
+            Description = "Our machines have four slots, numbered 0 to 3 by A1 A0.\n\nWhen the last item in a slot sells, SOLD comes with that slot's number: mark it empty from the next tick on. EMPTY shows the mark of the slot A1 A0 points at. REFILL clears every mark, and wins if it comes with SOLD." },
+        new() { Id = "presets", Kind = LevelKind.Contract, Budget = 300, Title = "Radio presets",
+            Client = "Skyline Audio", Contact = "Mei Lin, car audio", Payout = 1000, MinCredits = 1400, Requires = ["addr-ram"],
+            Inputs = ["P0", "P1", "FREQ", "STORE"], InputWidths = [1, 1, 4, 1], Outputs = ["TUNE"], OutputWidths = [4],
+            Sequence = Run([1, 1, 4, 1], [4],
+                [P("0101011010001110"), P("0011011100111101"), [7, 2, 0, 11, 0, 0, 5, 0, 0, 0, 9, 0, 0, 0, 0, 0], P("1101001000100000")],
+                (v, s) => ([W4(s, v[0] | v[1] << 1)], v[3] == 1 ? Put(s, v[0] | v[1] << 1, v[2]) : s)),
+            Description = "Four preset buttons for our car radio.\n\nP1 P0 is the preset button that's held. TUNE shows the station saved on it. Holding it while STORE is 1 saves FREQ there. Every preset starts at 0." },
+        new() { Id = "lap-log", Kind = LevelKind.Contract, Budget = 420, Title = "Lap time log",
+            Client = "Velo Track", Contact = "Carla Ruiz, timing", Payout = 1200, MinCredits = 1400, Requires = ["addr-ram"],
+            Inputs = ["LAP", "LOG", "READ"], InputWidths = [4, 1, 4], Outputs = ["Q"], OutputWidths = [4],
+            Sequence = Run([4, 1, 4], [4],
+                [[9, 11, 0, 8, 0, 0, 0, 12, 10, 0, 0, 0, 7, 0, 0, 0, 0, 13, 0, 0], P("11010001100010000100"), [0, 0, 0, 0, 1, 2, 0, 0, 0, 3, 4, 5, 0, 6, 9, 0, 1, 0, 7, 6]], LapLog()),
+            Description = "The track logs every lap time for the coaches.\n\nOn a tick where LOG is 1, LAP is written at the next free place in the log: place 0, then 1, 2 and so on, back to 0 after 15. On other ticks, Q shows the time at place READ. While logging, Q shows what was at the place being written, before the new time goes in.\n\nHint: one RAM16x4. A counter makes the write address, and a MUX4 picks the address the RAM sees." },
+        new() { Id = "calendar", Kind = LevelKind.Contract, Budget = 120, Title = "Calendar chip",
+            Client = "Tick Tock Clocks", Contact = "Otto Lang, watchmaker", Payout = 900, MinCredits = 1400, Requires = ["st-rom"],
+            Inputs = ["MONTH"], InputWidths = [4], Outputs = ["EXTRA"], OutputWidths = [4], Spec = i => B4(MonthExtra[N(i, 0, 4)], 4),
+            Description = "Our watch needs to know how long each month is.\n\nMONTH is 1 for January up to 12 for December. EXTRA is how many days the month has beyond 28: 3 for January, 0 for February (we skip leap years), 3 for March, 2 for April, and so on. For 0, 13, 14 and 15, EXTRA is 0." },
+        new() { Id = "undo", Kind = LevelKind.Contract, Budget = 260, Title = "Undo history",
+            Client = "Pixel Paint", Contact = "Hana Sato, apps", Payout = 1000, MinCredits = 1400, Requires = ["st-stack"],
+            Inputs = ["VAL", "SAVE", "UNDO"], InputWidths = [4, 1, 1], Outputs = ["OUT", "CAN_UNDO"], OutputWidths = [4, 1],
+            Sequence = Run([4, 1, 1], [4, 1],
+                [[2, 5, 0, 0, 0, 0, 9, 3, 0, 8, 1, 6, 0, 0, 0, 0, 0, 0], P("110000111011100000"), P("001111000100011111")], Undo),
+            Description = "Our drawing app needs an undo button for its brush size.\n\nSAVE remembers VAL on top of the history. UNDO goes back one step. OUT shows the last value remembered, and CAN_UNDO is 1 while there's anything to undo. The history keeps the last 4 values; older ones are forgotten. If SAVE and UNDO come together, SAVE wins." },
 
-        // Bitsy Robotics: a garage startup and its parcel robot, from the first job to the production run.
-        new() { Id = "bitsy-bump", Kind = LevelKind.Contract, Budget = 20, Story = true, Title = "Bumpers",
-            Client = "Bitsy Robotics", Contact = "Juno Reyes, founder", Payout = 200,
-            Inputs = ["BUMP_L", "BUMP_R"], Outputs = ["STOP", "TURN_L", "TURN_R"],
-            Spec = i => [i[0] || i[1], i[1] && !i[0], i[0] && !i[1]],
-            Description = "We're two people in a garage building Bitsy, a little robot that carries parcels around offices. Our prototype keeps driving into walls.\n\nBitsy has a bumper on each side. STOP whenever either one is pressed. If only the left bumper (BUMP_L) hits, TURN_R away from it; if only the right one hits, TURN_L. If both hit, just stop." },
-        new() { Id = "bitsy-line", Kind = LevelKind.Contract, Budget = 20, Story = true, Title = "Line follower",
-            Client = "Bitsy Robotics", Contact = "Juno Reyes, founder", Payout = 240, Requires = ["bitsy-bump"],
-            Inputs = ["SEN_L", "SEN_C", "SEN_R"], Outputs = ["MOTOR_L", "MOTOR_R", "LOST"],
-            Spec = i => [i[1] || i[2], i[1] || i[0], !i[0] && !i[1] && !i[2]],
-            Description = "No more dents in the walls, thank you! Next, Bitsy should follow the tape lines we stuck on the office floor.\n\nThree sensors look down: SEN_L, SEN_C and SEN_R are 1 when they see the line. Run the left motor (MOTOR_L) when the centre or right sensor sees it, and the right motor (MOTOR_R) when the centre or left one does. That steers Bitsy back onto the line. If no sensor sees it, Bitsy is LOST." },
-        new() { Id = "bitsy-battery", Kind = LevelKind.Contract, Budget = 24, Story = true, Title = "Battery check",
-            Client = "Bitsy Robotics", Contact = "Juno Reyes, founder", Payout = 320, MinCredits = 250, Requires = ["bitsy-line"],
-            Inputs = ["B0", "B1", "DOCKED"], Outputs = ["GO_HOME", "CHARGE", "LOW"],
-            Spec = i => { int b = N(i, 0, 2); return [b <= 1 && !i[2], i[2] && b < 3, b == 0]; },
-            Description = "We showed Bitsy to our first real customer, and it ran out of power halfway across their office. Embarrassing.\n\nThe battery reports its level from 0 (empty) to 3 (full) on B1 B0. At level 1 or below, GO_HOME unless Bitsy is already DOCKED. While docked, CHARGE until the level reaches 3. Light the LOW lamp at level 0." },
-        new() { Id = "bitsy-brake", Kind = LevelKind.Contract, Budget = 32, Story = true, Title = "Safe distance",
-            Client = "Bitsy Robotics", Contact = "Juno Reyes, founder", Payout = 460, MinCredits = 700, Requires = ["bitsy-battery"],
-            Inputs = ["D0", "D1", "S0", "S1"], Outputs = ["BRAKE"],
-            Spec = i => [N(i, 0, 2) < N(i, 2, 2)],
-            Description = "Good news: we signed our first customer, and Bitsy now drives between real people with real coffee.\n\nThe front sensor reports the distance to whatever is ahead on D1 D0 (0 to 3), and the wheels report the speed on S1 S0 (0 to 3). BRAKE when the distance is less than the speed." },
-        new() { Id = "bitsy-warn", Kind = LevelKind.Contract, Budget = 22, Story = true, Title = "Bump memory",
-            Client = "Bitsy Robotics", Contact = "Juno Reyes, founder", Payout = 520, MinCredits = 700, Requires = ["bitsy-brake", "m-hold"],
-            Inputs = ["HIT", "RESET"], Outputs = ["WARN"],
-            Sequence = Seq(["0100000010001000", "0000100000000110"], (i, s) => ([s == 1], i[1] ? 0 : i[0] ? 1 : s)),
-            Description = "A customer says Bitsy nudged their desk while nobody was watching. They want to know when it happens.\n\nWhen HIT is 1, turn the WARN lamp on from the next tick and keep it on, even after the bump is over, until someone presses RESET. If both happen on the same tick, RESET wins." },
-        new() { Id = "bitsy-parcels", Kind = LevelKind.Contract, Budget = 80, Story = true, Title = "Parcel slots",
-            Client = "Bitsy Robotics", Contact = "Juno Reyes, founder", Payout = 950, MinCredits = 1400, Requires = ["bitsy-warn", "m-count"],
-            Inputs = ["LOAD", "DROP"], Outputs = ["FULL", "EMPTY"],
-            Sequence = Seq(["1101100011101000", "0000110110010111"], (i, s) =>
-                ([s == 3, s == 0], i[0] && !i[1] ? Math.Min(s + 1, 3) : i[1] && !i[0] ? Math.Max(s - 1, 0) : s)),
-            Description = "Bitsy is going into production! One last job before the first hundred roll off the line.\n\nBitsy carries up to 3 parcels. Keep count: LOAD adds one and DROP takes one away. The count can't go above 3 or below 0, and if both happen on the same tick it stays the same. Light FULL at 3 parcels and EMPTY at 0. The count starts at 0." },
+        // Bitsy Robotics: the robot from ByteGPU and ByteCPU needs a memory.
+        new() { Id = "b-bump", Kind = LevelKind.Contract, Budget = 20, Story = true, Title = "Bump flags",
+            Client = "Bitsy Robotics", Contact = "Juno Reyes, founder", Payout = 220, Requires = ["l-sr"],
+            Inputs = ["HIT_L", "HIT_R", "RESET"], Outputs = ["WARN_L", "WARN_R"],
+            Sequence = Run([1, 1, 1], [1, 1], [P("0100000010000100"), P("0001000000100100"), P("0000011000000011")],
+                (v, s) =>
+                {
+                    long l = v[2] == 1 ? 0 : v[0] == 1 ? 1 : s & 1, r = v[2] == 1 ? 0 : v[1] == 1 ? 1 : s >> 1;
+                    return ([(int)l, (int)r], l | r << 1);
+                }),
+            Description = "Remember us? Bitsy, our parcel robot, now drives through busy offices, and customers want to know when it bumps into things.\n\nWhen the left bumper is HIT, light WARN_L straight away and keep it lit until someone presses RESET. Same for the right side. RESET clears both and wins if it comes together with a hit." },
+        new() { Id = "b-trail", Kind = LevelKind.Contract, Budget = 40, Story = true, Title = "Bump log",
+            Client = "Bitsy Robotics", Contact = "Juno Reyes, founder", Payout = 380, MinCredits = 250, Requires = ["b-bump", "a-bus"],
+            Inputs = ["HIT"], Outputs = ["LOG"], OutputWidths = [4],
+            Sequence = Run([1], [4], [P("1001101000110010")], (v, s) => ([(int)s], (s << 1 | (long)v[0]) & 15)),
+            Description = "The service team wants the last few seconds before a bump.\n\nEvery tick, shift HIT into LOG: the newest reading becomes bit 0, the reading before it bit 1, and so on, up to 4 readings. LOG shows the readings up to the last tick, so this tick's HIT appears on the next one. It starts at 0." },
+        new() { Id = "b-route", Kind = LevelKind.Contract, Budget = 320, Story = true, Title = "Route memory",
+            Client = "Bitsy Robotics", Contact = "Juno Reyes, founder", Payout = 900, MinCredits = 700, Requires = ["b-trail", "addr-ram"],
+            Inputs = ["STEP", "TURN", "REC"], InputWidths = [4, 4, 1], Outputs = ["DIR"], OutputWidths = [4],
+            Sequence = Run([4, 4, 1], [4],
+                [[0, 1, 2, 3, 0, 1, 2, 3, 9, 15, 9, 15, 4], [2, 6, 1, 0, 0, 0, 0, 0, 13, 7, 0, 0, 0], P("1110000011000")],
+                (v, s) => ([W4(s, v[0])], v[2] == 1 ? Put(s, v[0], v[1]) : s)),
+            Description = "Customers want Bitsy to learn new routes by being shown once.\n\nA route has 16 steps, numbered by STEP. While Bitsy is being shown the way, REC is 1 and TURN is the direction to take at that step: store it. When it drives on its own, DIR shows the direction stored for STEP. Every step starts at 0." },
+        new() { Id = "b-parcels", Kind = LevelKind.Contract, Budget = 300, Story = true, Title = "Parcel queue",
+            Client = "Bitsy Robotics", Contact = "Juno Reyes, founder", Payout = 1200, MinCredits = 1400, Requires = ["b-route", "st-queue"],
+            Inputs = ["ROOM", "LOAD", "DROP"], InputWidths = [4, 1, 1], Outputs = ["NEXT", "EMPTY"], OutputWidths = [4, 1],
+            Sequence = Run([4, 1, 1], [4, 1],
+                [[3, 8, 0, 0, 0, 12, 0, 5, 0, 0, 0, 2, 0, 0, 0, 0], P("1100010100010000"), P("0011101001101010")], Parcels),
+            Description = "Bitsy 3 goes into production next month, and it carries up to 3 parcels at once.\n\nLOAD puts a parcel in, with ROOM saying where it goes. DROP delivers the parcel that's been on board longest. NEXT shows the room of that parcel, or 0 when Bitsy is EMPTY. LOAD and DROP may come together." },
 
+        // Cellar Memory: two founders building memory chips in a wine cellar, up to their first cache module.
+        new() { Id = "c-latch", Kind = LevelKind.Contract, Budget = 60, Story = true, Title = "Quad latch",
+            Client = "Cellar Memory", Contact = "Ines Varga, co-founder", Payout = 420, MinCredits = 250, Requires = ["l-dlatch", "a-bus"],
+            Inputs = ["D", "EN"], InputWidths = [4, 1], Outputs = ["Q"], OutputWidths = [4],
+            Sequence = Run([4, 1], [4], [[3, 9, 9, 6, 6, 12, 1, 1, 15, 0, 7, 7, 2, 2], P("10010010100110")],
+                (v, s) => { long q = v[1] == 1 ? v[0] : s; return ([(int)q], q); }),
+            Description = "Theo and I make memory chips in my grandmother's wine cellar. Our first product needs a design: four latches in one package.\n\nWhile EN is 1, Q follows D. While EN is 0, Q holds the last number it had. Q starts at 0." },
+        new() { Id = "c-register", Kind = LevelKind.Contract, Budget = 60, Story = true, Title = "Register chip",
+            Client = "Cellar Memory", Contact = "Ines Varga, co-founder", Payout = 600, MinCredits = 700, Requires = ["c-latch", "r-reg4"],
+            Inputs = ["D", "LOAD", "CLR"], InputWidths = [4, 1, 1], Outputs = ["Q"], OutputWidths = [4],
+            Sequence = Run([4, 1, 1], [4], [[6, 0, 13, 0, 0, 4, 4, 0, 9, 0, 11, 0], P("101001101010"), P("000100010011")],
+                (v, s) => ([(int)s], v[2] == 1 ? 0 : v[1] == 1 ? v[0] : s)),
+            Description = "The quad latch sold out at the electronics fair. Customers now ask for a clocked register.\n\nOn a tick where LOAD is 1, store D. On a tick where CLR is 1, clear it to 0 instead; CLR wins over LOAD. Q shows the stored number." },
+        new() { Id = "c-select", Kind = LevelKind.Contract, Budget = 30, Story = true, Title = "Bank select",
+            Client = "Cellar Memory", Contact = "Ines Varga, co-founder", Payout = 550, MinCredits = 700, Requires = ["c-register", "addr-dec"],
+            Inputs = ["A", "EN"], InputWidths = [4, 1], Outputs = ["CS0", "CS1", "CS2", "CS3"],
+            Spec = i => { int bank = N(i, 2, 2); return [i[4] && bank == 0, i[4] && bank == 1, i[4] && bank == 2, i[4] && bank == 3]; },
+            Description = "Our boards will carry four memory banks, and the address picks the bank.\n\nThe top two bits of A (A3 and A2) say which bank: turn on that bank's chip select CS, and only while EN is 1. The low two bits don't matter here." },
+        new() { Id = "c-sram", Kind = LevelKind.Contract, Budget = 330, Story = true, Title = "SRAM bank",
+            Client = "Cellar Memory", Contact = "Ines Varga, co-founder", Payout = 1100, MinCredits = 1400, Requires = ["c-select", "addr-ram"],
+            Inputs = ["A", "D", "WE", "OE"], InputWidths = [4, 4, 1, 1], Outputs = ["Q"], OutputWidths = [4],
+            Sequence = Run([4, 4, 1, 1], [4],
+                [[2, 7, 2, 7, 2, 0, 7, 11, 11, 11, 3, 3], [5, 14, 0, 0, 0, 0, 9, 6, 0, 0, 0, 0], P("110000101000"), P("001110110110")],
+                (v, s) => ([v[3] == 1 ? W4(s, v[0]) : 0], v[2] == 1 ? Put(s, v[0], v[1]) : s)),
+            Description = "Our first memory bank: 16 words of 4 bits.\n\nQ shows the word at address A, but only while OE (output enable) is 1; otherwise Q is 0, so several banks can share the wires. On a tick where WE is 1, D is written to address A, whatever OE is." },
+        new() { Id = "c-boot", Kind = LevelKind.Contract, Budget = 170, Story = true, Title = "Boot ROM",
+            Client = "Cellar Memory", Contact = "Ines Varga, co-founder", Payout = 1300, MinCredits = 1400, Requires = ["c-sram", "st-rom"],
+            Inputs = ["RUN"], Outputs = ["CODE"], OutputWidths = [4],
+            Sequence = Run([1], [4], [P("11111111101111111111")], (v, s) => ([Library.RomWord(BootCode, (int)s)], v[0] == 1 ? (s + 1) & 15 : s)),
+            Description = "A computer maker wants our banks, but their board needs a boot ROM that plays its start-up code, one word per tick.\n\nThe code is 1 B A D B 0 0 2 C 0 F F E E 4 2 (16 hex words). CODE shows word 0 at the start. On every tick where RUN is 1, move on to the next word, and wrap back to word 0 after word 15.\n\nHint: a 4-bit counter for the address and a ROM16x4 for the code." },
+        new() { Id = "c-stack", Kind = LevelKind.Contract, Budget = 260, Story = true, Title = "Calculator stack",
+            Client = "Cellar Memory", Contact = "Ines Varga, co-founder", Payout = 1300, MinCredits = 1400, Requires = ["c-boot", "st-stack"],
+            Inputs = ["D", "PUSH", "POP"], InputWidths = [4, 1, 1], Outputs = ["X", "Y"], OutputWidths = [4, 4],
+            Sequence = Run([4, 1, 1], [4, 4],
+                [[4, 9, 0, 6, 2, 0, 0, 0, 0, 11, 3, 0, 0, 0], P("11011000011000"), P("00100111100111")],
+                (v, s) => ([W4(s, 0), W4(s, 1)], v[1] == 1 ? (s << 4 | (long)v[0]) & 0xFFFF : v[2] == 1 ? s >> 4 : s)),
+            Description = "A pocket calculator maker needs a stack chip. Their calculators work on the top two numbers of the stack.\n\nPUSH puts D on top; POP takes the top number off. X shows the top number and Y the one under it. The stack holds 4 numbers, popping an empty stack gives 0, and PUSH wins over POP." },
+        new() { Id = "c-cache", Kind = LevelKind.Contract, Budget = 220, Story = true, Finale = true, Title = "Cache module",
+            Client = "Cellar Memory", Contact = "Ines Varga, co-founder", Payout = 2500, MinCredits = 1400, Requires = ["c-stack", "st-cache"],
+            Inputs = ["A", "D", "FILL"], InputWidths = [4, 4, 1], Outputs = ["HIT", "Q"], OutputWidths = [1, 4],
+            Sequence = Run([4, 4, 1], [1, 4],
+                [[6, 6, 6, 7, 7, 7, 14, 14, 6, 14, 15, 7, 1, 1], [0, 9, 0, 0, 3, 0, 0, 12, 0, 0, 0, 0, 5, 0], P("01001001000010")], Cache),
+            Description = "The big one: a cache that makes our memory fast enough for real computers. If this works, it goes into production.\n\nThe cache has two lines. A0 picks the line, and the other three bits, A3 A2 A1, are the tag. On a tick where FILL is 1, the line A0 picks stores the tag and the word D. HIT is 1 when that line holds something and its tag matches A's. Q shows the stored word on a hit, and 0 otherwise. Both lines start empty." },
         new() { Id = "sandbox", Kind = LevelKind.Sandbox, Title = "Sandbox",
             Inputs = ["IN0", "IN1", "IN2", "IN3"], Outputs = ["OUT0", "OUT1", "OUT2", "OUT3"],
             Description = "Free build with every chip you've unlocked. No tests: click inputs to toggle them and watch the signals flow." },
@@ -382,17 +570,20 @@ public static class Library
     public static List<string> Available(Level level, ISet<string> completed)
     {
         var list = new List<string> { "NAND" };
-        // Memory parts come with the memory chapter and are then usable in contracts, the sandbox and the workshop
-        // (not in the basics lessons).
+        // Memory comes after the basics: in the later chapters, contracts, the sandbox and the workshop. REG
+        // itself is unlocked by the Flip-flop lesson, like any other part.
         bool memory = Career.TutorialDone(completed) &&
-            (level.Kind == LevelKind.Lesson && level.Chapter == "Memory" || level.Kind is LevelKind.Contract or LevelKind.Sandbox or LevelKind.Workshop);
-        if (memory) list.Add("REG");
+            (level.Kind == LevelKind.Lesson && level.Chapter != "Basics" || level.Kind is LevelKind.Contract or LevelKind.Sandbox or LevelKind.Workshop);
         // Buses: where chips with bus pins get built and tried out, and on any level with bus terminals.
         if (level.HasBuses || Career.TutorialDone(completed) && level.Kind is LevelKind.Sandbox or LevelKind.Workshop)
             list.AddRange(["SPLIT4", "JOIN4"]);
-        if (Career.TutorialDone(completed) && level.Kind is LevelKind.Contract or LevelKind.Sandbox or LevelKind.Workshop) list.Add("HIGH");
+        if (memory) list.Add("HIGH");
         // The bare clock signal, for latches built from gates: only where loops are allowed.
         if (memory && (level.IsSequential || level.IsSandbox)) list.Add("CLK");
+        // ROM isn't built from gates: it comes with the Structures chapter.
+        if (level.Kind == LevelKind.Lesson && level.Chapter == "Structures"
+            || completed.Contains("st-rom") && level.Kind is LevelKind.Contract or LevelKind.Sandbox or LevelKind.Workshop)
+            list.Add(Rom);
         foreach (var l in Levels)
             if (l.Unlocks is { } u && completed.Contains(l.Id) && u != level.Unlocks)
                 list.Add(u);
