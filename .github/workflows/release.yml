@@ -103,8 +103,8 @@ jobs:
           | | Installer | No install |
           |---|---|---|
           | **Windows** | [ByteMemory-win-x64-Setup.exe]($dl/ByteMemory-win-x64-Setup.exe) | [Portable.zip]($dl/ByteMemory-win-x64-Portable.zip) |
-          | **macOS (Apple Silicon)** | [ByteMemory-osx-arm64-Setup.pkg]($dl/ByteMemory-osx-arm64-Setup.pkg) | [Portable.zip]($dl/ByteMemory-osx-arm64-Portable.zip) |
-          | **macOS (Intel)** | [ByteMemory-osx-x64-Setup.pkg]($dl/ByteMemory-osx-x64-Setup.pkg) | [Portable.zip]($dl/ByteMemory-osx-x64-Portable.zip) |
+          | **macOS (Apple Silicon)** | [ByteMemory-osx-arm64.dmg]($dl/ByteMemory-osx-arm64.dmg) · [Setup.pkg]($dl/ByteMemory-osx-arm64-Setup.pkg) | [Portable.zip]($dl/ByteMemory-osx-arm64-Portable.zip) |
+          | **macOS (Intel)** | [ByteMemory-osx-x64.dmg]($dl/ByteMemory-osx-x64.dmg) · [Setup.pkg]($dl/ByteMemory-osx-x64-Setup.pkg) | [Portable.zip]($dl/ByteMemory-osx-x64-Portable.zip) |
           | **Linux** | [ByteMemory-linux-x64.AppImage]($dl/ByteMemory-linux-x64.AppImage) | Arch: \`sudo pacman -S bytememory\` from [devstarbyte] |
 
           Installed copies update themselves. The .nupkg and releases.*.json files are for the updater.
